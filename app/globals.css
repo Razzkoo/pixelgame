@@ -1,0 +1,308 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* =============================================
+   GLOBAL BASE STYLES - Pixel Game: Memori & Ingatan
+   ============================================= */
+:root {
+  --sky-top: #4fc3f7;
+  --sky-mid: #87ceeb;
+  --cloud-white: #f0f8ff;
+  --grass-dark: #3d8b37;
+  --grass-light: #5db85b;
+  --earth-dark: #6b4226;
+  --earth-mid: #8b6355;
+  --earth-light: #a07850;
+  --memory-purple: #9b59b6;
+  --memory-gold: #f1c40f;
+  --pixel-black: #1a1a2e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* =============================================
+   PIXEL FONT UTILITY
+   ============================================= */
+.font-pixel {
+  font-family: 'Press Start 2P', monospace, cursive;
+}
+
+/* =============================================
+   PIXEL ART RENDERING - Sharp & crisp
+   ============================================= */
+.pixel-art,
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: -moz-crisp-edges;
+}
+
+/* =============================================
+   SUNNY LAND BACKGROUND
+   ============================================= */
+.sunny-bg {
+  background: linear-gradient(
+    180deg,
+    #4fc3f7 0%,
+    #81d4fa 35%,
+    #b3e5fc 55%,
+    #e1f5fe 65%,
+    #5db85b 65%,
+    #3d8b37 72%,
+    #8b6355 72%,
+    #6b4226 100%
+  );
+}
+
+.sky-bg {
+  background: linear-gradient(180deg, #4fc3f7 0%, #87ceeb 50%, #b3e5fc 100%);
+}
+
+/* =============================================
+   PIXEL BUTTON STYLES
+   ============================================= */
+.btn-pixel {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: #fff;
+  background-color: #3d8b37;
+  border: 3px solid #2d6a27;
+  box-shadow: 4px 4px 0px #1a4a15, inset 0 0 0 2px rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  padding: 12px 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: transform 0.05s, box-shadow 0.05s;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.btn-pixel:hover {
+  background-color: #4caf50;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1a4a15, inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.btn-pixel:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #1a4a15;
+}
+
+.btn-pixel-purple {
+  background-color: #7c3aed;
+  border-color: #5b21b6;
+  box-shadow: 4px 4px 0px #3b0764;
+}
+.btn-pixel-purple:hover {
+  background-color: #8b5cf6;
+  box-shadow: 6px 6px 0px #3b0764;
+}
+
+.btn-pixel-gold {
+  background-color: #d97706;
+  border-color: #92400e;
+  box-shadow: 4px 4px 0px #451a03;
+  color: #fff;
+}
+.btn-pixel-gold:hover {
+  background-color: #f59e0b;
+  box-shadow: 6px 6px 0px #451a03;
+}
+
+.btn-pixel-red {
+  background-color: #dc2626;
+  border-color: #991b1b;
+  box-shadow: 4px 4px 0px #450a0a;
+}
+.btn-pixel-red:hover {
+  background-color: #ef4444;
+  box-shadow: 6px 6px 0px #450a0a;
+}
+
+/* =============================================
+   PIXEL PANEL / CARD
+   ============================================= */
+.pixel-panel {
+  background: rgba(26, 26, 46, 0.85);
+  border: 3px solid #f1c40f;
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 215, 0, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+/* =============================================
+   CLOUD DECORATIONS
+   ============================================= */
+.cloud {
+  position: absolute;
+  background: white;
+  border-radius: 50px;
+  opacity: 0.9;
+}
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+}
+
+/* =============================================
+   PIXEL CHARACTER CARD
+   ============================================= */
+.char-card {
+  border: 3px solid #5db85b;
+  box-shadow: 4px 4px 0px #2d6a27;
+  transition: transform 0.1s, box-shadow 0.1s, border-color 0.1s;
+  cursor: pointer;
+  background: rgba(26, 26, 46, 0.8);
+}
+.char-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #2d6a27;
+  border-color: #f1c40f;
+}
+.char-card.selected {
+  border-color: #f1c40f;
+  box-shadow: 6px 6px 0px #92400e, 0 0 20px rgba(241, 196, 15, 0.4);
+  background: rgba(241, 196, 15, 0.1);
+}
+
+/* =============================================
+   MEMORY FRAGMENT NOTIFICATION
+   ============================================= */
+.memory-toast {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  animation: slideInDown 0.3s ease, fadeOut 0.5s ease 2s forwards;
+}
+
+@keyframes slideInDown {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+/* =============================================
+   TOUCH D-PAD CONTROLS
+   ============================================= */
+.dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 20px;
+  color: white;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background 0.1s;
+}
+.dpad-btn:active {
+  background: rgba(93, 184, 91, 0.7);
+  border-color: #5db85b;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: rgba(155, 89, 182, 0.7);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: white;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.action-btn:active {
+  background: rgba(155, 89, 182, 1);
+  transform: scale(0.95);
+}
+
+/* =============================================
+   PROGRESS BAR
+   ============================================= */
+.progress-bar {
+  background: linear-gradient(90deg, #9b59b6, #f1c40f);
+  transition: width 0.5s ease;
+}
+
+/* =============================================
+   STARS ANIMATION
+   ============================================= */
+.star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #f1c40f;
+  border-radius: 0;
+  animation: twinkle 1.5s step-end infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* =============================================
+   SCROLLBAR
+   ============================================= */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+::-webkit-scrollbar-thumb {
+  background: #3d8b37;
+  border: 1px solid #5db85b;
+}
+
+/* =============================================
+   GAME CANVAS WRAPPER
+   ============================================= */
+#game-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+#game-canvas-wrapper canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}

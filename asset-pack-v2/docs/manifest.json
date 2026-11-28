@@ -1,0 +1,692 @@
+{
+ "animated": [
+  {
+   "name": "kai_dino_front",
+   "file": "characters/kai_dino_front_sheet.png",
+   "pxo": "characters/kai_dino_front.pxo",
+   "fw": 32,
+   "fh": 32,
+   "n": 8,
+   "fps": 4,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 3
+    },
+    {
+     "name": "wave",
+     "frm": 4,
+     "to": 7
+    }
+   ],
+   "note": "Menghadap depan: kartu pilih karakter (idle) + pose melambai di halaman selamat datang"
+  },
+  {
+   "name": "kai_dino_side",
+   "file": "characters/kai_dino_side_sheet.png",
+   "pxo": "characters/kai_dino_side.pxo",
+   "fw": 32,
+   "fh": 32,
+   "n": 8,
+   "fps": 8,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 1
+    },
+    {
+     "name": "walk",
+     "frm": 2,
+     "to": 5
+    },
+    {
+     "name": "jump",
+     "frm": 6,
+     "to": 7
+    }
+   ],
+   "note": "Menghadap kanan: gameplay (idle 2, walk 4, jump 2)"
+  },
+  {
+   "name": "oyen_cat_front",
+   "file": "characters/oyen_cat_front_sheet.png",
+   "pxo": "characters/oyen_cat_front.pxo",
+   "fw": 32,
+   "fh": 32,
+   "n": 8,
+   "fps": 4,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 3
+    },
+    {
+     "name": "wave",
+     "frm": 4,
+     "to": 7
+    }
+   ],
+   "note": "Menghadap depan: kartu pilih karakter (idle) + pose melambai di halaman selamat datang"
+  },
+  {
+   "name": "oyen_cat_side",
+   "file": "characters/oyen_cat_side_sheet.png",
+   "pxo": "characters/oyen_cat_side.pxo",
+   "fw": 32,
+   "fh": 32,
+   "n": 8,
+   "fps": 8,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 1
+    },
+    {
+     "name": "walk",
+     "frm": 2,
+     "to": 5
+    },
+    {
+     "name": "jump",
+     "frm": 6,
+     "to": 7
+    }
+   ],
+   "note": "Menghadap kanan: gameplay (idle 2, walk 4, jump 2)"
+  },
+  {
+   "name": "fico_capybara_front",
+   "file": "characters/fico_capybara_front_sheet.png",
+   "pxo": "characters/fico_capybara_front.pxo",
+   "fw": 32,
+   "fh": 32,
+   "n": 8,
+   "fps": 4,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 3
+    },
+    {
+     "name": "wave",
+     "frm": 4,
+     "to": 7
+    }
+   ],
+   "note": "Menghadap depan: kartu pilih karakter (idle) + pose melambai di halaman selamat datang"
+  },
+  {
+   "name": "fico_capybara_side",
+   "file": "characters/fico_capybara_side_sheet.png",
+   "pxo": "characters/fico_capybara_side.pxo",
+   "fw": 32,
+   "fh": 32,
+   "n": 8,
+   "fps": 8,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 1
+    },
+    {
+     "name": "walk",
+     "frm": 2,
+     "to": 5
+    },
+    {
+     "name": "jump",
+     "frm": 6,
+     "to": 7
+    }
+   ],
+   "note": "Menghadap kanan: gameplay (idle 2, walk 4, jump 2)"
+  },
+  {
+   "name": "monster_1_semak_batu",
+   "file": "monsters/monster_1_semak_batu_sheet.png",
+   "pxo": "monsters/monster_1_semak_batu.pxo",
+   "fw": 48,
+   "fh": 48,
+   "n": 9,
+   "fps": 6,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 1
+    },
+    {
+     "name": "attack",
+     "frm": 2,
+     "to": 4
+    },
+    {
+     "name": "hit",
+     "frm": 5,
+     "to": 5
+    },
+    {
+     "name": "defeated",
+     "frm": 6,
+     "to": 8
+    }
+   ],
+   "note": "Tingkat 1 (1 soal); menghadap kiri; frame 48x48"
+  },
+  {
+   "name": "monster_2_penjaga_lumut",
+   "file": "monsters/monster_2_penjaga_lumut_sheet.png",
+   "pxo": "monsters/monster_2_penjaga_lumut.pxo",
+   "fw": 64,
+   "fh": 64,
+   "n": 9,
+   "fps": 6,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 1
+    },
+    {
+     "name": "attack",
+     "frm": 2,
+     "to": 4
+    },
+    {
+     "name": "hit",
+     "frm": 5,
+     "to": 5
+    },
+    {
+     "name": "defeated",
+     "frm": 6,
+     "to": 8
+    }
+   ],
+   "note": "Tingkat 2 (2 soal); menghadap kiri; frame 64x64"
+  },
+  {
+   "name": "monster_3_raksasa_batu",
+   "file": "monsters/monster_3_raksasa_batu_sheet.png",
+   "pxo": "monsters/monster_3_raksasa_batu.pxo",
+   "fw": 96,
+   "fh": 96,
+   "n": 9,
+   "fps": 6,
+   "tags": [
+    {
+     "name": "idle",
+     "frm": 0,
+     "to": 1
+    },
+    {
+     "name": "attack",
+     "frm": 2,
+     "to": 4
+    },
+    {
+     "name": "hit",
+     "frm": 5,
+     "to": 5
+    },
+    {
+     "name": "defeated",
+     "frm": 6,
+     "to": 8
+    }
+   ],
+   "note": "Tingkat 3 (3 soal); menghadap kiri; frame 96x96"
+  },
+  {
+   "name": "obstacles",
+   "file": "obstacles/obstacles_sheet.png",
+   "pxo": "obstacles/obstacles.pxo",
+   "fw": 32,
+   "fh": 32,
+   "n": 3,
+   "fps": 1,
+   "tags": [
+    {
+     "name": "batu",
+     "frm": 0,
+     "to": 0
+    },
+    {
+     "name": "semak_duri",
+     "frm": 1,
+     "to": 1
+    },
+    {
+     "name": "blok_akar",
+     "frm": 2,
+     "to": 2
+    }
+   ],
+   "note": "Rintangan lintasan: batu / semak berduri / blok akar. Hitbox: area bawah 28x22"
+  },
+  {
+   "name": "serpihan_kenangan",
+   "file": "items/serpihan_kenangan_sheet.png",
+   "pxo": "items/serpihan_kenangan.pxo",
+   "fw": 16,
+   "fh": 16,
+   "n": 16,
+   "fps": 6,
+   "tags": [
+    {
+     "name": "kenangan",
+     "frm": 0,
+     "to": 3
+    },
+    {
+     "name": "memori",
+     "frm": 4,
+     "to": 7
+    },
+    {
+     "name": "ingatan",
+     "frm": 8,
+     "to": 11
+    },
+    {
+     "name": "kisah",
+     "frm": 12,
+     "to": 15
+    }
+   ],
+   "note": "4 jenis serpihan x 4 frame kilau (urutan: kenangan, memori, ingatan, kisah)"
+  },
+  {
+   "name": "card_flip_64x88",
+   "file": "ui/elements/card_flip_64x88_sheet.png",
+   "pxo": "ui/elements/card_flip_64x88.pxo",
+   "fw": 64,
+   "fh": 88,
+   "n": 5,
+   "fps": 10,
+   "tags": [
+    {
+     "name": "buka",
+     "frm": 0,
+     "to": 4
+    }
+   ],
+   "note": "Animasi membalik kartu: tertutup -> terbuka (putar balik urutan untuk menutup)"
+  },
+  {
+   "name": "bird_fly",
+   "file": "backgrounds/bird_fly_sheet.png",
+   "pxo": "backgrounds/bird_fly.pxo",
+   "fw": 12,
+   "fh": 8,
+   "n": 4,
+   "fps": 6,
+   "tags": [
+    {
+     "name": "fly",
+     "frm": 0,
+     "to": 3
+    }
+   ],
+   "note": "Burung terbang (ambient)"
+  }
+ ],
+ "static": [
+  {
+   "name": "heart_full",
+   "file": "ui/elements/heart_full.png",
+   "w": 16,
+   "h": 16,
+   "note": "hp"
+  },
+  {
+   "name": "heart_half",
+   "file": "ui/elements/heart_half.png",
+   "w": 16,
+   "h": 16,
+   "note": "hp"
+  },
+  {
+   "name": "heart_empty",
+   "file": "ui/elements/heart_empty.png",
+   "w": 16,
+   "h": 16,
+   "note": "hp"
+  },
+  {
+   "name": "hp_container_5",
+   "file": "ui/elements/hp_container_5.png",
+   "w": 104,
+   "h": 28,
+   "note": "hp"
+  },
+  {
+   "name": "hp_container_5_full",
+   "file": "ui/elements/hp_container_5_full.png",
+   "w": 104,
+   "h": 28,
+   "note": "hp"
+  },
+  {
+   "name": "hp_bar_frame",
+   "file": "ui/elements/hp_bar_frame.png",
+   "w": 76,
+   "h": 14,
+   "note": "hp"
+  },
+  {
+   "name": "hp_bar_fill",
+   "file": "ui/elements/hp_bar_fill.png",
+   "w": 70,
+   "h": 8,
+   "note": "hp"
+  },
+  {
+   "name": "dpad_left_normal",
+   "file": "ui/elements/dpad_left_normal.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "dpad_left_pressed",
+   "file": "ui/elements/dpad_left_pressed.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "dpad_right_normal",
+   "file": "ui/elements/dpad_right_normal.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "dpad_right_pressed",
+   "file": "ui/elements/dpad_right_pressed.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "dpad_up_normal",
+   "file": "ui/elements/dpad_up_normal.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "dpad_up_pressed",
+   "file": "ui/elements/dpad_up_pressed.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "dpad_down_normal",
+   "file": "ui/elements/dpad_down_normal.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "dpad_down_pressed",
+   "file": "ui/elements/dpad_down_pressed.png",
+   "w": 32,
+   "h": 32,
+   "note": "dpad"
+  },
+  {
+   "name": "card_back_64x88",
+   "file": "ui/elements/card_back_64x88.png",
+   "w": 64,
+   "h": 88,
+   "note": "cards"
+  },
+  {
+   "name": "card_front_64x88",
+   "file": "ui/elements/card_front_64x88.png",
+   "w": 64,
+   "h": 88,
+   "note": "cards"
+  },
+  {
+   "name": "card_hover_64x88",
+   "file": "ui/elements/card_hover_64x88.png",
+   "w": 64,
+   "h": 88,
+   "note": "cards"
+  },
+  {
+   "name": "card_correct_64x88",
+   "file": "ui/elements/card_correct_64x88.png",
+   "w": 64,
+   "h": 88,
+   "note": "cards"
+  },
+  {
+   "name": "card_wrong_64x88",
+   "file": "ui/elements/card_wrong_64x88.png",
+   "w": 64,
+   "h": 88,
+   "note": "cards"
+  },
+  {
+   "name": "card_back_44x60",
+   "file": "ui/elements/card_back_44x60.png",
+   "w": 44,
+   "h": 60,
+   "note": "cards"
+  },
+  {
+   "name": "card_front_44x60_A",
+   "file": "ui/elements/card_front_44x60_A.png",
+   "w": 44,
+   "h": 60,
+   "note": "cards"
+  },
+  {
+   "name": "card_front_44x60_B",
+   "file": "ui/elements/card_front_44x60_B.png",
+   "w": 44,
+   "h": 60,
+   "note": "cards"
+  },
+  {
+   "name": "card_front_44x60_C",
+   "file": "ui/elements/card_front_44x60_C.png",
+   "w": 44,
+   "h": 60,
+   "note": "cards"
+  },
+  {
+   "name": "card_front_44x60_D",
+   "file": "ui/elements/card_front_44x60_D.png",
+   "w": 44,
+   "h": 60,
+   "note": "cards"
+  },
+  {
+   "name": "btn_green_normal",
+   "file": "ui/elements/btn_green_normal.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_green_pressed",
+   "file": "ui/elements/btn_green_pressed.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_red_normal",
+   "file": "ui/elements/btn_red_normal.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_red_pressed",
+   "file": "ui/elements/btn_red_pressed.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_blue_normal",
+   "file": "ui/elements/btn_blue_normal.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_blue_pressed",
+   "file": "ui/elements/btn_blue_pressed.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_gold_normal",
+   "file": "ui/elements/btn_gold_normal.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_gold_pressed",
+   "file": "ui/elements/btn_gold_pressed.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons"
+  },
+  {
+   "name": "btn_text_mulai_petualangan_green",
+   "file": "ui/elements/btn_text_mulai_petualangan_green.png",
+   "w": 128,
+   "h": 24,
+   "note": "buttons_text"
+  },
+  {
+   "name": "btn_text_lanjutkan_green",
+   "file": "ui/elements/btn_text_lanjutkan_green.png",
+   "w": 128,
+   "h": 24,
+   "note": "buttons_text"
+  },
+  {
+   "name": "btn_text_kembali_ke_menu_red",
+   "file": "ui/elements/btn_text_kembali_ke_menu_red.png",
+   "w": 128,
+   "h": 24,
+   "note": "buttons_text"
+  },
+  {
+   "name": "btn_text_main_lagi_green",
+   "file": "ui/elements/btn_text_main_lagi_green.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons_text"
+  },
+  {
+   "name": "btn_text_coba_lagi_green",
+   "file": "ui/elements/btn_text_coba_lagi_green.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons_text"
+  },
+  {
+   "name": "btn_text_menu_blue",
+   "file": "ui/elements/btn_text_menu_blue.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons_text"
+  },
+  {
+   "name": "btn_text_menu_red",
+   "file": "ui/elements/btn_text_menu_red.png",
+   "w": 96,
+   "h": 24,
+   "note": "buttons_text"
+  },
+  {
+   "name": "panel_9slice_48",
+   "file": "ui/elements/panel_9slice_48.png",
+   "w": 48,
+   "h": 48,
+   "note": "panels"
+  },
+  {
+   "name": "ribbon_gold_150",
+   "file": "ui/elements/ribbon_gold_150.png",
+   "w": 150,
+   "h": 26,
+   "note": "panels"
+  },
+  {
+   "name": "icon_gem",
+   "file": "ui/elements/icon_gem.png",
+   "w": 16,
+   "h": 16,
+   "note": "misc"
+  },
+  {
+   "name": "icon_star",
+   "file": "ui/elements/icon_star.png",
+   "w": 16,
+   "h": 16,
+   "note": "misc"
+  },
+  {
+   "name": "popup_welcome",
+   "file": "ui/popups/popup_welcome.png",
+   "w": 240,
+   "h": 162,
+   "note": "popup (layer: panel, header, text, extras, buttons)"
+  },
+  {
+   "name": "popup_soal_tertutup",
+   "file": "ui/popups/popup_soal_tertutup.png",
+   "w": 320,
+   "h": 196,
+   "note": "popup (layer: panel, header, text, extras, buttons)"
+  },
+  {
+   "name": "popup_soal_terbuka",
+   "file": "ui/popups/popup_soal_terbuka.png",
+   "w": 320,
+   "h": 196,
+   "note": "popup (layer: panel, header, text, extras, buttons)"
+  },
+  {
+   "name": "popup_menang",
+   "file": "ui/popups/popup_menang.png",
+   "w": 240,
+   "h": 162,
+   "note": "popup (layer: panel, header, text, extras, buttons)"
+  },
+  {
+   "name": "popup_kalah",
+   "file": "ui/popups/popup_kalah.png",
+   "w": 240,
+   "h": 162,
+   "note": "popup (layer: panel, header, text, extras, buttons)"
+  },
+  {
+   "name": "popup_pause",
+   "file": "ui/popups/popup_pause.png",
+   "w": 200,
+   "h": 142,
+   "note": "popup (layer: panel, header, text, extras, buttons)"
+  }
+ ]
+}

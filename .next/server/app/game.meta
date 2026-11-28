@@ -1,0 +1,34 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/game/layout,_N_T_/game/page,_N_T_/game"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/game/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/3d5bce14503f22c57b0c168b36730dec84a9ad5679d357969104d3707c89aa47/$/game",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/game/page"
+    },
+    "isFallback": false
+  }
+}

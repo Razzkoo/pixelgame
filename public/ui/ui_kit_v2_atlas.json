@@ -1,0 +1,310 @@
+{
+ "heart_full": {
+  "layer": "hp",
+  "x": 0,
+  "y": 0,
+  "w": 16,
+  "h": 16
+ },
+ "heart_half": {
+  "layer": "hp",
+  "x": 18,
+  "y": 0,
+  "w": 16,
+  "h": 16
+ },
+ "heart_empty": {
+  "layer": "hp",
+  "x": 36,
+  "y": 0,
+  "w": 16,
+  "h": 16
+ },
+ "hp_container_5": {
+  "layer": "hp",
+  "x": 54,
+  "y": 0,
+  "w": 104,
+  "h": 28
+ },
+ "hp_container_5_full": {
+  "layer": "hp",
+  "x": 160,
+  "y": 0,
+  "w": 104,
+  "h": 28
+ },
+ "hp_bar_frame": {
+  "layer": "hp",
+  "x": 266,
+  "y": 0,
+  "w": 76,
+  "h": 14
+ },
+ "hp_bar_fill": {
+  "layer": "hp",
+  "x": 344,
+  "y": 0,
+  "w": 70,
+  "h": 8
+ },
+ "dpad_left_normal": {
+  "layer": "dpad",
+  "x": 0,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "dpad_left_pressed": {
+  "layer": "dpad",
+  "x": 34,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "dpad_right_normal": {
+  "layer": "dpad",
+  "x": 68,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "dpad_right_pressed": {
+  "layer": "dpad",
+  "x": 102,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "dpad_up_normal": {
+  "layer": "dpad",
+  "x": 136,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "dpad_up_pressed": {
+  "layer": "dpad",
+  "x": 170,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "dpad_down_normal": {
+  "layer": "dpad",
+  "x": 204,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "dpad_down_pressed": {
+  "layer": "dpad",
+  "x": 238,
+  "y": 30,
+  "w": 32,
+  "h": 32
+ },
+ "card_back_64x88": {
+  "layer": "cards",
+  "x": 0,
+  "y": 64,
+  "w": 64,
+  "h": 88
+ },
+ "card_front_64x88": {
+  "layer": "cards",
+  "x": 66,
+  "y": 64,
+  "w": 64,
+  "h": 88
+ },
+ "card_hover_64x88": {
+  "layer": "cards",
+  "x": 132,
+  "y": 64,
+  "w": 64,
+  "h": 88
+ },
+ "card_correct_64x88": {
+  "layer": "cards",
+  "x": 198,
+  "y": 64,
+  "w": 64,
+  "h": 88
+ },
+ "card_wrong_64x88": {
+  "layer": "cards",
+  "x": 264,
+  "y": 64,
+  "w": 64,
+  "h": 88
+ },
+ "card_back_44x60": {
+  "layer": "cards",
+  "x": 330,
+  "y": 64,
+  "w": 44,
+  "h": 60
+ },
+ "card_front_44x60_A": {
+  "layer": "cards",
+  "x": 376,
+  "y": 64,
+  "w": 44,
+  "h": 60
+ },
+ "card_front_44x60_B": {
+  "layer": "cards",
+  "x": 422,
+  "y": 64,
+  "w": 44,
+  "h": 60
+ },
+ "card_front_44x60_C": {
+  "layer": "cards",
+  "x": 0,
+  "y": 154,
+  "w": 44,
+  "h": 60
+ },
+ "card_front_44x60_D": {
+  "layer": "cards",
+  "x": 46,
+  "y": 154,
+  "w": 44,
+  "h": 60
+ },
+ "btn_green_normal": {
+  "layer": "buttons",
+  "x": 0,
+  "y": 216,
+  "w": 96,
+  "h": 24
+ },
+ "btn_green_pressed": {
+  "layer": "buttons",
+  "x": 98,
+  "y": 216,
+  "w": 96,
+  "h": 24
+ },
+ "btn_red_normal": {
+  "layer": "buttons",
+  "x": 196,
+  "y": 216,
+  "w": 96,
+  "h": 24
+ },
+ "btn_red_pressed": {
+  "layer": "buttons",
+  "x": 294,
+  "y": 216,
+  "w": 96,
+  "h": 24
+ },
+ "btn_blue_normal": {
+  "layer": "buttons",
+  "x": 0,
+  "y": 242,
+  "w": 96,
+  "h": 24
+ },
+ "btn_blue_pressed": {
+  "layer": "buttons",
+  "x": 98,
+  "y": 242,
+  "w": 96,
+  "h": 24
+ },
+ "btn_gold_normal": {
+  "layer": "buttons",
+  "x": 196,
+  "y": 242,
+  "w": 96,
+  "h": 24
+ },
+ "btn_gold_pressed": {
+  "layer": "buttons",
+  "x": 294,
+  "y": 242,
+  "w": 96,
+  "h": 24
+ },
+ "btn_text_mulai_petualangan_green": {
+  "layer": "buttons_text",
+  "x": 0,
+  "y": 268,
+  "w": 128,
+  "h": 24
+ },
+ "btn_text_lanjutkan_green": {
+  "layer": "buttons_text",
+  "x": 130,
+  "y": 268,
+  "w": 128,
+  "h": 24
+ },
+ "btn_text_kembali_ke_menu_red": {
+  "layer": "buttons_text",
+  "x": 260,
+  "y": 268,
+  "w": 128,
+  "h": 24
+ },
+ "btn_text_main_lagi_green": {
+  "layer": "buttons_text",
+  "x": 0,
+  "y": 294,
+  "w": 96,
+  "h": 24
+ },
+ "btn_text_coba_lagi_green": {
+  "layer": "buttons_text",
+  "x": 98,
+  "y": 294,
+  "w": 96,
+  "h": 24
+ },
+ "btn_text_menu_blue": {
+  "layer": "buttons_text",
+  "x": 196,
+  "y": 294,
+  "w": 96,
+  "h": 24
+ },
+ "btn_text_menu_red": {
+  "layer": "buttons_text",
+  "x": 294,
+  "y": 294,
+  "w": 96,
+  "h": 24
+ },
+ "panel_9slice_48": {
+  "layer": "panels",
+  "x": 0,
+  "y": 320,
+  "w": 48,
+  "h": 48
+ },
+ "ribbon_gold_150": {
+  "layer": "panels",
+  "x": 50,
+  "y": 320,
+  "w": 150,
+  "h": 26
+ },
+ "icon_gem": {
+  "layer": "misc",
+  "x": 0,
+  "y": 370,
+  "w": 16,
+  "h": 16
+ },
+ "icon_star": {
+  "layer": "misc",
+  "x": 18,
+  "y": 370,
+  "w": 16,
+  "h": 16
+ }
+}
