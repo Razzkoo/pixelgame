@@ -8,7 +8,7 @@
  *   game_left, game_right, game_stop_h, game_jump, game_attack
  */
 
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 function dispatch(name: string) {
   if (typeof window !== 'undefined') {
@@ -19,6 +19,8 @@ function dispatch(name: string) {
 interface TouchControlsProps {
   /** Tampilkan juga di desktop (untuk testing) */
   forceShow?: boolean;
+  /** false -> kontrol disembunyikan & semua gerak dihentikan (saat popup soal / jeda / hasil) */
+  active?: boolean;
 }
 
 interface PadButtonProps {
@@ -97,7 +99,7 @@ function PixelPadButton({
   );
 }
 
-export default function TouchControls({ forceShow = false }: TouchControlsProps) {
+export default function TouchControls({ forceShow = false, active = true }: TouchControlsProps) {
   const leftRef = useRef(false);
   const rightRef = useRef(false);
   const [jumpPressed, setJumpPressed] = useState(false);
@@ -157,6 +159,17 @@ export default function TouchControls({ forceShow = false }: TouchControlsProps)
     setAtkPressed(false);
   }, []);
 
+  // Saat tidak aktif: hentikan loop gerak agar karakter tidak "terus berjalan" setelah popup ditutup
+  useEffect(() => {
+    if (!active) {
+      leftRef.current = false;
+      rightRef.current = false;
+      setJumpPressed(false);
+      setAtkPressed(false);
+      dispatch('game_stop_h');
+    }
+  }, [active]);
+
   const jumpBtnSrc = jumpPressed
     ? '/ui/elements/btn_green_pressed.png'
     : '/ui/elements/btn_green_normal.png';
@@ -164,7 +177,10 @@ export default function TouchControls({ forceShow = false }: TouchControlsProps)
   return (
     <div
       className={`${forceShow ? 'flex' : 'flex md:hidden'} pointer-events-none fixed right-0 bottom-0 left-0 z-50 items-end justify-between px-4 pt-2 pb-4`}
-      style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.38))' }}
+      style={{
+        background: 'linear-gradient(transparent, rgba(0,0,0,0.38))',
+        visibility: active ? 'visible' : 'hidden',
+      }}
     >
       {/* ── D-PAD KIRI ── */}
       <div className="pointer-events-auto flex items-center gap-1.5">

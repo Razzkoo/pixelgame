@@ -10,46 +10,48 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist
 /**
  * components/KaboomCanvas.tsx
  * Memasang game Kaboom.js ke <canvas>.
- * - Kanvas selalu berukuran 4:3 (sesuai background 480x360), di-fit & di-tengah pada area yang tersedia.
- * - Aman terhadap React StrictMode (init ganda dibatalkan).
- * - Callback selalu memakai versi terbaru (ref) tanpa me-restart game.
+ * - Kanvas selalu 4:3 (sesuai background 480x360), di-fit & di-tengah di area yang tersedia.
+ * - Aman terhadap React StrictMode; callback selalu memakai versi terbaru (ref).
  * - Prop `paused` diteruskan lewat event window "game_set_paused".
+ * - Klik kiri mouse pada kanvas = serang (ditangani di lib/kaboomGame.ts). Popup/tombol berada di luar
+ *   elemen <canvas>, sehingga kliknya tidak memicu serangan.
  */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/compiled/react/index.js [app-client] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/gameData.ts [app-client] (ecmascript)");
 ;
 var _s = __turbopack_context__.k.signature();
 'use client';
 ;
+;
 function setPausedEvent(value) {
-    window.dispatchEvent(new CustomEvent('game_set_paused', {
+    window.dispatchEvent(new CustomEvent(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].setPaused, {
         detail: value
     }));
 }
-function KaboomCanvas({ character, callbacks, paused = false, className = '', topOffset = 42 }) {
+function KaboomCanvas({ character, callbacks, paused = false, className = '', topOffset = 52 }) {
     _s();
     const canvasRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
     const callbacksRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(callbacks);
     const pausedRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(paused);
+    const readyRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(false);
     callbacksRef.current = callbacks;
     pausedRef.current = paused;
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "KaboomCanvas.useEffect": ()=>{
             let cancelled = false;
             let cleanup = null;
+            readyRef.current = false;
             const proxy = {
-                onScoreChange: {
-                    "KaboomCanvas.useEffect": (s)=>callbacksRef.current.onScoreChange(s)
-                }["KaboomCanvas.useEffect"],
                 onMemoryCollect: {
                     "KaboomCanvas.useEffect": (f)=>callbacksRef.current.onMemoryCollect(f)
                 }["KaboomCanvas.useEffect"],
-                onGameComplete: {
-                    "KaboomCanvas.useEffect": (r)=>callbacksRef.current.onGameComplete(r)
-                }["KaboomCanvas.useEffect"],
                 onHpChange: {
-                    "KaboomCanvas.useEffect": (hp, max)=>callbacksRef.current.onHpChange?.(hp, max)
+                    "KaboomCanvas.useEffect": (hp, max)=>callbacksRef.current.onHpChange(hp, max)
+                }["KaboomCanvas.useEffect"],
+                onBattleStart: {
+                    "KaboomCanvas.useEffect": (i)=>callbacksRef.current.onBattleStart(i)
                 }["KaboomCanvas.useEffect"],
                 onGameOver: {
-                    "KaboomCanvas.useEffect": (r)=>callbacksRef.current.onGameOver?.(r)
+                    "KaboomCanvas.useEffect": ()=>callbacksRef.current.onGameOver()
                 }["KaboomCanvas.useEffect"]
             };
             __turbopack_context__.A("[project]/lib/kaboomGame.ts [app-client] (ecmascript, async loader)").then({
@@ -62,24 +64,21 @@ function KaboomCanvas({ character, callbacks, paused = false, className = '', to
                         return;
                     }
                     cleanup = dispose;
-                    // Kaboom menulis ukuran piksel pada style; kembalikan ke 100% agar mengikuti wrapper CSS 4:3
+                    readyRef.current = true;
                     canvas.style.width = '100%';
                     canvas.style.height = '100%';
                     canvas.focus();
                     if (pausedRef.current) setPausedEvent(true);
                 }
             }["KaboomCanvas.useEffect"]).catch({
-                "KaboomCanvas.useEffect": (err)=>{
-                    console.error('[KaboomCanvas] Gagal memuat modul game:', err);
-                }
+                "KaboomCanvas.useEffect": (err)=>console.error('[KaboomCanvas] Gagal memuat modul game:', err)
             }["KaboomCanvas.useEffect"]);
             return ({
                 "KaboomCanvas.useEffect": ()=>{
                     cancelled = true;
-                    if (cleanup) {
-                        cleanup();
-                        cleanup = null;
-                    }
+                    readyRef.current = false;
+                    cleanup?.();
+                    cleanup = null;
                 }
             })["KaboomCanvas.useEffect"];
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,7 +88,7 @@ function KaboomCanvas({ character, callbacks, paused = false, className = '', to
     ]);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "KaboomCanvas.useEffect": ()=>{
-            setPausedEvent(paused);
+            if (readyRef.current) setPausedEvent(paused);
         }
     }["KaboomCanvas.useEffect"], [
         paused
@@ -103,7 +102,6 @@ function KaboomCanvas({ character, callbacks, paused = false, className = '', to
             className: className,
             style: {
                 aspectRatio: '4 / 3',
-                // lebar = min(lebar layar, tinggi tersedia * 4/3) -> kanvas tidak pernah terpotong / menciut
                 width: `min(100%, calc((100svh - ${topOffset}px) * 4 / 3))`,
                 maxHeight: `calc(100svh - ${topOffset}px)`,
                 boxShadow: '0 0 0 3px #3d8b37'
@@ -119,10 +117,10 @@ function KaboomCanvas({ character, callbacks, paused = false, className = '', to
                     outline: 'none'
                 },
                 tabIndex: 0,
-                "aria-label": "Game canvas - panah / WASD, SPACE lompat, F serang, atau kontrol sentuh"
+                "aria-label": "Game canvas - WASD / panah, SPACE lompat, klik kiri serang"
             }, void 0, false, {
                 fileName: "[project]/components/KaboomCanvas.tsx",
-                lineNumber: 101,
+                lineNumber: 100,
                 columnNumber: 9
             }, this)
         }, void 0, false, {
@@ -136,7 +134,7 @@ function KaboomCanvas({ character, callbacks, paused = false, className = '', to
         columnNumber: 5
     }, this);
 }
-_s(KaboomCanvas, "V+LXv9tlNryKs4dSeuYZ+s6D/HY=");
+_s(KaboomCanvas, "8d5L+SMWo1T9l75zWzWGa3f52bQ=");
 _c = KaboomCanvas;
 var _c;
 __turbopack_context__.k.register(_c, "KaboomCanvas");

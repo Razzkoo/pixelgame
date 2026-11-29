@@ -1,0 +1,2867 @@
+module.exports = [
+"[project]/app/game/page.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>GamePage
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+/**
+ * app/game/page.tsx  —  PAGE 3: Main Gameplay
+ * - Tersinkronisasi langsung dengan lib/assetPath.ts, lib/gameData.ts, dan lib/gameState.ts.
+ * - Mengelola alur pertarungan soal berbasis kartu (QuestionPopup) saat karakter attack monster.
+ * - Menampilkan popup hasil akhir / rekap poin berbobot (ResultPopup) saat Menang maupun Kalah.
+ * - Popup Jeda memakai popup_pause.png (via useResolvedAsset) + PixelButton dari UI kit.
+ */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/navigation.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$shared$2f$lib$2f$app$2d$dynamic$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/shared/lib/app-dynamic.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/contexts/GameContext.tsx [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$GameHUD$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/GameHUD.tsx [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$TouchControls$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/TouchControls.tsx [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/PixelButton.tsx [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$QuestionPopup$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/QuestionPopup.tsx [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ResultPopup$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/ResultPopup.tsx [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$assetPath$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/assetPath.ts [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/gameData.ts [app-ssr] (ecmascript)");
+;
+'use client';
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+const CHARACTER_EMOJI = {
+    kai: '🦖',
+    bunny: '🦖',
+    oyen: '🐱',
+    cat: '🐱',
+    fico: '🦫',
+    fox: '🦫'
+};
+// KaboomCanvas hanya dirender di client
+const KaboomCanvas = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$shared$2f$lib$2f$app$2d$dynamic$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"])(async ()=>{}, {
+    loadableGenerated: {
+        modules: [
+            "[project]/components/KaboomCanvas.tsx [app-client] (ecmascript, next/dynamic entry)"
+        ]
+    },
+    ssr: false,
+    loading: ()=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "flex h-full w-full items-center justify-center",
+            style: {
+                background: '#1a1a2e'
+            },
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "font-pixel",
+                style: {
+                    fontSize: 10,
+                    color: '#5db85b'
+                },
+                children: "MEMUAT DUNIA MEMORI..."
+            }, void 0, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 55,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+        }, void 0, false, {
+            fileName: "[project]/app/game/page.tsx",
+            lineNumber: 51,
+            columnNumber: 5
+        }, ("TURBOPACK compile-time value", void 0))
+});
+function usePopupScale(width, max = 3) {
+    const [scale, setScale] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(2);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const update = ()=>setScale(Math.max(1, Math.min(max, Math.floor((window.innerWidth - 24) / width))));
+        update();
+        window.addEventListener('resize', update);
+        return ()=>window.removeEventListener('resize', update);
+    }, [
+        width,
+        max
+    ]);
+    return scale;
+}
+// ── HALAMAN UTAMA GAME ─────────────────────────────────────────
+function GameContent() {
+    const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRouter"])();
+    const searchParams = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useSearchParams"])();
+    const { selectedCharacter, setGameResult } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useGame"])();
+    const characterId = searchParams.get('character') ?? selectedCharacter?.id ?? 'fico';
+    const character = __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"].find((c)=>c.id === characterId) ?? selectedCharacter ?? __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"][0];
+    // Resolusi aset popup jeda menggunakan lib/assetPath.ts
+    const pausePopupUrl = (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$assetPath$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useResolvedAsset"])('ui', 'popup_pause.png');
+    // ── STATE GAMEPLAY ────────────────────────────
+    const [score, setScore] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    const [collected, setCollected] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
+    const [latestFrag, setLatestFrag] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [timeElapsed, setTimeElapsed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    const [hp, setHp] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"]);
+    const [paused, setPaused] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [runId, setRunId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    // ── STATE PERTARUNGAN SOAL & HASIL ────────────
+    const [activeBattle, setActiveBattle] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [resultData, setResultData] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    // Pelacakan progres untuk calcBreakdown & ResultPopup
+    const defeatedMonsterIdsRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(new Set());
+    const failedQuestionIdsRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(new Set());
+    const mistakesRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(0);
+    const questionBonusRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(0);
+    const timeElapsedRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(0);
+    const hpRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"]);
+    const collectedRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])([]);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        timeElapsedRef.current = timeElapsed;
+    }, [
+        timeElapsed
+    ]);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        hpRef.current = hp;
+    }, [
+        hp
+    ]);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        collectedRef.current = collected;
+    }, [
+        collected
+    ]);
+    const isGameEnded = resultData !== null;
+    const isEffectivePaused = paused || activeBattle !== null || isGameEnded;
+    const pauseScale = usePopupScale(200, 3);
+    // Sinkronkan status pause ke Kaboom via EVT.setPaused
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if ("TURBOPACK compile-time truthy", 1) return;
+        //TURBOPACK unreachable
+        ;
+    }, [
+        isEffectivePaused
+    ]);
+    // ── TIMER (berhenti saat jeda, soal, atau selesai) ──
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (isEffectivePaused) return;
+        const id = setInterval(()=>setTimeElapsed((t)=>t + 1), 1000);
+        return ()=>clearInterval(id);
+    }, [
+        isEffectivePaused,
+        runId
+    ]);
+    // ── MEMBANGUN DATA REKAP AKHIR (pakai calcBreakdown dari gameData.ts) ──
+    const buildResultData = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((status, overrides)=>{
+        const currentCollected = overrides?.collectedList ?? collectedRef.current;
+        const currentHp = status === 'lose' ? 0 : overrides?.hp ?? hpRef.current;
+        const currentTime = overrides?.elapsedSec ?? overrides?.timeSec ?? timeElapsedRef.current;
+        const totalFrags = overrides?.totalFragments ?? __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FRAGMENT_SLOTS"];
+        const defeatedCount = overrides?.monstersDefeated ?? defeatedMonsterIdsRef.current.size;
+        // Bobot poin per monster sesuai MONSTERS[i].weight (200, 400, 800)
+        const monsterPoints = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MONSTERS"].map((m, idx)=>{
+            const isDefeated = defeatedMonsterIdsRef.current.has(m.id) || idx < defeatedCount;
+            return isDefeated ? m.weight : 0;
+        });
+        const fragmentPoints = currentCollected.reduce((sum, f)=>sum + f.points, 0);
+        const breakdown = overrides?.breakdown ?? (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["calcBreakdown"])({
+            monsterPoints,
+            questionBonus: questionBonusRef.current,
+            fragmentPoints,
+            hp: currentHp,
+            elapsed: currentTime,
+            win: status === 'win'
+        });
+        return {
+            status,
+            breakdown,
+            monstersDefeated: defeatedCount,
+            totalMonsters: overrides?.totalMonsters ?? __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MONSTERS"].length,
+            fragments: overrides?.fragments ?? currentCollected.length,
+            totalFragments: totalFrags,
+            hp: currentHp,
+            maxHp: overrides?.maxHp ?? __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"],
+            timeSec: currentTime,
+            mistakes: overrides?.mistakes ?? mistakesRef.current,
+            conditions: overrides?.conditions ?? {
+                allMonsters: defeatedCount >= __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MONSTERS"].length,
+                allFragments: currentCollected.length >= totalFrags
+            }
+        };
+    }, []);
+    // ── CALLBACK DARI KABOOM ──────────────────────
+    const onScoreChange = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((s)=>setScore(s), []);
+    const onMemoryCollect = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((frag)=>{
+        setCollected((prev)=>prev.some((item)=>item.id === frag.id) ? prev : [
+                ...prev,
+                frag
+            ]);
+        setLatestFrag(frag);
+    }, []);
+    const onHpChange = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((value)=>{
+        setHp(Math.max(0, value));
+    }, []);
+    // Dipanggil saat karakter attack monster -> game berhenti sejenak & tampilkan QuestionPopup
+    const onQuestionPrompt = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((payload)=>{
+        const totalQ = payload.questionTotal ?? payload.monster.questions.length;
+        const resolvedNo = payload.questionNo ?? (typeof payload.questionIdx === 'number' ? payload.questionIdx + 1 : 1);
+        const resolvedQuestion = payload.question ?? payload.monster.questions[resolvedNo - 1] ?? payload.monster.questions[0];
+        if (!resolvedQuestion) return;
+        setPaused(false);
+        setActiveBattle({
+            monster: payload.monster,
+            question: resolvedQuestion,
+            questionNo: resolvedNo,
+            questionTotal: totalQ,
+            resolveAnswer: payload.onAnswer
+        });
+    }, []);
+    // Handler ketika pemain selesai memilih kartu di QuestionPopup
+    const handleQuestionAnswered = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((correct, ms)=>{
+        if (!activeBattle) return;
+        const idx = activeBattle.questionNo - 1; // 0-based index sesuai EVT.battleAnswer
+        const defeated = correct && activeBattle.questionNo >= activeBattle.questionTotal;
+        if (correct) {
+            const hadFailedBefore = failedQuestionIdsRef.current.has(activeBattle.question.id);
+            const accuracyBonus = hadFailedBefore ? __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["SCORING"].retryBonus : __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["SCORING"].firstTryBonus;
+            const timeSpeedBonus = (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["speedBonus"])(ms);
+            questionBonusRef.current += accuracyBonus + timeSpeedBonus;
+            if (defeated) {
+                defeatedMonsterIdsRef.current.add(activeBattle.monster.id);
+            }
+        } else {
+            mistakesRef.current += 1;
+            failedQuestionIdsRef.current.add(activeBattle.question.id);
+        }
+        const resolver = activeBattle.resolveAnswer;
+        setActiveBattle(null);
+        // Kirim hasil jawaban ke Kaboom lewat callback maupun EVT.battleAnswer ('game_battle_answer')
+        if (resolver) {
+            resolver(correct, ms);
+        }
+        if ("TURBOPACK compile-time falsy", 0) //TURBOPACK unreachable
+        ;
+    }, [
+        activeBattle
+    ]);
+    // Dipanggil ketika HP habis (kalah)
+    const onGameOver = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((partialResult)=>{
+        setActiveBattle(null);
+        setPaused(false);
+        setHp(0);
+        const finalResult = buildResultData('lose', {
+            ...partialResult,
+            hp: 0
+        });
+        setResultData(finalResult);
+    }, [
+        buildResultData
+    ]);
+    // Dipanggil ketika semua monster dikalahkan & semua item memori terkumpul (menang)
+    const onGameComplete = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((result)=>{
+        setActiveBattle(null);
+        setPaused(false);
+        __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MONSTERS"].forEach((m)=>defeatedMonsterIdsRef.current.add(m.id));
+        const finalResult = result.resultData ?? buildResultData('win', {
+            collectedList: result.collected,
+            fragments: result.collected.length,
+            totalFragments: result.total || __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FRAGMENT_SLOTS"],
+            elapsedSec: result.timeElapsed,
+            monstersDefeated: __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MONSTERS"].length,
+            conditions: {
+                allMonsters: true,
+                allFragments: result.collected.length >= (result.total || __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FRAGMENT_SLOTS"])
+            }
+        });
+        setGameResult({
+            score: finalResult.breakdown.total,
+            fragmentsCollected: finalResult.fragments,
+            totalFragments: finalResult.totalFragments,
+            collectedMemories: result.collected,
+            timeElapsed: finalResult.timeSec,
+            character
+        });
+        setResultData(finalResult);
+    }, [
+        buildResultData,
+        character,
+        setGameResult
+    ]);
+    const callbacks = {
+        onScoreChange,
+        onMemoryCollect,
+        onHpChange,
+        onGameComplete,
+        onQuestionPrompt,
+        onMonsterDefeated: (monsterId)=>{
+            defeatedMonsterIdsRef.current.add(monsterId);
+        }
+    };
+    // ── RESTART ───────────────────────────────────
+    const restart = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>{
+        setScore(0);
+        setCollected([]);
+        setLatestFrag(null);
+        setTimeElapsed(0);
+        setHp(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"]);
+        setPaused(false);
+        setActiveBattle(null);
+        setResultData(null);
+        defeatedMonsterIdsRef.current = new Set();
+        failedQuestionIdsRef.current = new Set();
+        mistakesRef.current = 0;
+        questionBonusRef.current = 0;
+        setRunId((r)=>r + 1);
+    }, []);
+    const togglePause = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>{
+        if (!isGameEnded && !activeBattle) {
+            setPaused((v)=>!v);
+        }
+    }, [
+        isGameEnded,
+        activeBattle
+    ]);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const onKey = (e)=>{
+            if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+                togglePause();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return ()=>window.removeEventListener('keydown', onKey);
+    }, [
+        togglePause
+    ]);
+    // Total poin berbobot real-time di HUD
+    const liveMonsterScore = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MONSTERS"].reduce((sum, m)=>sum + (defeatedMonsterIdsRef.current.has(m.id) ? m.weight : 0), 0);
+    const liveFragmentScore = collected.reduce((sum, f)=>sum + f.points, 0);
+    const displayHudScore = Math.max(score, liveMonsterScore + questionBonusRef.current + liveFragmentScore);
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "relative w-full overflow-hidden",
+        style: {
+            height: '100svh',
+            background: '#1a1a2e'
+        },
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                id: "game-canvas-wrapper",
+                className: "absolute inset-0",
+                style: {
+                    top: 52
+                },
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(KaboomCanvas, {
+                    character: character,
+                    callbacks: callbacks,
+                    paused: isEffectivePaused,
+                    topOffset: 52
+                }, runId, false, {
+                    fileName: "[project]/app/game/page.tsx",
+                    lineNumber: 411,
+                    columnNumber: 9
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 406,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$GameHUD$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                score: displayHudScore,
+                fragmentsCollected: collected.length,
+                totalFragments: __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FRAGMENT_SLOTS"],
+                latestMemory: latestFrag,
+                timeElapsed: timeElapsed,
+                characterEmoji: CHARACTER_EMOJI[character.id] ?? '🦫',
+                characterName: character.name,
+                hp: hp,
+                maxHp: __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"],
+                onPause: togglePause
+            }, void 0, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 421,
+                columnNumber: 7
+            }, this),
+            activeBattle && !isGameEnded && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$QuestionPopup$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                monster: activeBattle.monster,
+                question: activeBattle.question,
+                questionNo: activeBattle.questionNo,
+                questionTotal: activeBattle.questionTotal,
+                hp: hp,
+                maxHp: __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"],
+                onAnswered: handleQuestionAnswered
+            }, `${activeBattle.monster.id}-${activeBattle.questionNo}-${mistakesRef.current}`, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 436,
+                columnNumber: 9
+            }, this),
+            paused && !activeBattle && !isGameEnded && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "fixed inset-0 z-50 flex items-center justify-center p-4",
+                style: {
+                    background: 'rgba(0,0,0,0.72)'
+                },
+                role: "dialog",
+                "aria-modal": "true",
+                "aria-label": "Game Dijeda",
+                children: pausePopupUrl ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "relative flex flex-col items-center justify-end select-none",
+                    style: {
+                        width: 200 * pauseScale,
+                        height: 142 * pauseScale,
+                        paddingBottom: 16 * pauseScale
+                    },
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                            src: pausePopupUrl,
+                            alt: "Jeda",
+                            width: 200 * pauseScale,
+                            height: 142 * pauseScale,
+                            draggable: false,
+                            className: "pointer-events-none absolute inset-0 h-full w-full [image-rendering:pixelated]"
+                        }, void 0, false, {
+                            fileName: "[project]/app/game/page.tsx",
+                            lineNumber: 466,
+                            columnNumber: 15
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "relative z-10 flex flex-col items-center gap-2.5",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                    label: "LANJUTKAN",
+                                    color: "green",
+                                    scale: Math.max(1.5, pauseScale * 0.8),
+                                    artWidth: 128,
+                                    onClick: ()=>setPaused(false)
+                                }, void 0, false, {
+                                    fileName: "[project]/app/game/page.tsx",
+                                    lineNumber: 475,
+                                    columnNumber: 17
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                    label: "PILIH KARAKTER",
+                                    color: "red",
+                                    scale: Math.max(1.5, pauseScale * 0.8),
+                                    artWidth: 128,
+                                    onClick: ()=>router.push('/menu')
+                                }, void 0, false, {
+                                    fileName: "[project]/app/game/page.tsx",
+                                    lineNumber: 482,
+                                    columnNumber: 17
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/app/game/page.tsx",
+                            lineNumber: 474,
+                            columnNumber: 15
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/app/game/page.tsx",
+                    lineNumber: 458,
+                    columnNumber: 13
+                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "pixel-panel w-full max-w-xs p-6 text-center",
+                    style: {
+                        border: '4px solid #ffd600'
+                    },
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                            className: "font-pixel mb-5",
+                            style: {
+                                fontSize: 13,
+                                color: '#FFD700'
+                            },
+                            children: "⏸ JEDA"
+                        }, void 0, false, {
+                            fileName: "[project]/app/game/page.tsx",
+                            lineNumber: 496,
+                            columnNumber: 15
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex flex-col items-center gap-3",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                    label: "LANJUTKAN",
+                                    color: "green",
+                                    scale: 2,
+                                    artWidth: 128,
+                                    onClick: ()=>setPaused(false)
+                                }, void 0, false, {
+                                    fileName: "[project]/app/game/page.tsx",
+                                    lineNumber: 503,
+                                    columnNumber: 17
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                    label: "PILIH KARAKTER",
+                                    color: "red",
+                                    scale: 2,
+                                    artWidth: 128,
+                                    onClick: ()=>router.push('/menu')
+                                }, void 0, false, {
+                                    fileName: "[project]/app/game/page.tsx",
+                                    lineNumber: 510,
+                                    columnNumber: 17
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/app/game/page.tsx",
+                            lineNumber: 502,
+                            columnNumber: 15
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/app/game/page.tsx",
+                    lineNumber: 492,
+                    columnNumber: 13
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 450,
+                columnNumber: 9
+            }, this),
+            resultData && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ResultPopup$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                data: resultData,
+                onRestart: restart,
+                onPickCharacter: ()=>router.push('/menu'),
+                onHome: ()=>router.push('/')
+            }, void 0, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 525,
+                columnNumber: 9
+            }, this),
+            !isEffectivePaused && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$TouchControls$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {}, void 0, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 534,
+                columnNumber: 30
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/app/game/page.tsx",
+        lineNumber: 401,
+        columnNumber: 5
+    }, this);
+}
+function GamePage() {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Suspense"], {
+        fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "sky-bg flex min-h-screen items-center justify-center",
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "font-pixel",
+                style: {
+                    fontSize: 12,
+                    color: '#FFD700'
+                },
+                children: "MEMUAT..."
+            }, void 0, false, {
+                fileName: "[project]/app/game/page.tsx",
+                lineNumber: 544,
+                columnNumber: 11
+            }, this)
+        }, void 0, false, {
+            fileName: "[project]/app/game/page.tsx",
+            lineNumber: 543,
+            columnNumber: 9
+        }, this),
+        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(GameContent, {}, void 0, false, {
+            fileName: "[project]/app/game/page.tsx",
+            lineNumber: 550,
+            columnNumber: 7
+        }, this)
+    }, void 0, false, {
+        fileName: "[project]/app/game/page.tsx",
+        lineNumber: 541,
+        columnNumber: 5
+    }, this);
+}
+}),
+"[project]/components/GameHUD.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>GameHUD
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+/**
+ * components/GameHUD.tsx
+ * React overlay HUD displayed over the Kaboom canvas.
+ * Uses lib/assetPath.ts (useResolvedAsset) and lib/gameData.ts (MAX_HP, FRAGMENT_SLOTS)
+ * with fallback styling if an image fails to load.
+ */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$assetPath$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/assetPath.ts [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/gameData.ts [app-ssr] (ecmascript)");
+'use client';
+;
+;
+;
+;
+function PixelUiImage({ file, alt, fallback, className = '', style }) {
+    const resolvedUrl = (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$assetPath$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useResolvedAsset"])('ui', file);
+    const [imgFailed, setImgFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    // Saat masih mencari aset, tampilkan fallback sementara agar tidak berkedip kosong
+    if (resolvedUrl === undefined || resolvedUrl === null || imgFailed) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+            children: fallback
+        }, void 0, false, {
+            fileName: "[project]/components/GameHUD.tsx",
+            lineNumber: 49,
+            columnNumber: 12
+        }, this);
+    }
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+        src: resolvedUrl,
+        alt: alt,
+        onError: ()=>setImgFailed(true),
+        draggable: false,
+        className: `select-none object-contain [image-rendering:pixelated] ${className}`,
+        style: style
+    }, void 0, false, {
+        fileName: "[project]/components/GameHUD.tsx",
+        lineNumber: 53,
+        columnNumber: 5
+    }, this);
+}
+function GameHUD({ score, fragmentsCollected, totalFragments = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FRAGMENT_SLOTS"], latestMemory, timeElapsed, characterEmoji, characterName, hp = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"], maxHp = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MAX_HP"], onPause }) {
+    const [toasts, setToasts] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
+    // Show toast when a new memory is collected
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (!latestMemory) return;
+        setToasts((prev)=>[
+                ...prev,
+                latestMemory
+            ]);
+        const timer = setTimeout(()=>{
+            setToasts((prev)=>prev.filter((t)=>t.id !== latestMemory.id));
+        }, 3000);
+        return ()=>clearTimeout(timer);
+    }, [
+        latestMemory
+    ]);
+    // Format timer
+    const mins = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
+    const secs = (timeElapsed % 60).toString().padStart(2, '0');
+    const progress = totalFragments > 0 ? Math.min(100, fragmentsCollected / totalFragments * 100) : 0;
+    const safeMaxHp = Math.max(1, maxHp);
+    const clampedHp = Math.max(0, Math.min(safeMaxHp, hp));
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "pointer-events-none absolute inset-0 z-20",
+        "aria-hidden": "false",
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "absolute top-0 right-0 left-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2",
+                style: {
+                    background: 'rgba(10, 15, 28, 0.78)',
+                    borderBottom: '3px solid #3d8b37'
+                },
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex items-center gap-2",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                style: {
+                                    fontSize: 18
+                                },
+                                children: characterEmoji
+                            }, void 0, false, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 111,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "font-pixel hidden sm:block",
+                                style: {
+                                    fontSize: 7,
+                                    color: '#98FB98'
+                                },
+                                children: characterName
+                            }, void 0, false, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 112,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/GameHUD.tsx",
+                        lineNumber: 110,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex flex-col items-center gap-1",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "flex items-center gap-1.5",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelUiImage, {
+                                        file: "icon_gem.png",
+                                        alt: "Fragmen Memori",
+                                        className: "h-4 w-4",
+                                        style: {
+                                            width: 16,
+                                            height: 16
+                                        },
+                                        fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            style: {
+                                                fontSize: 14
+                                            },
+                                            children: "💎"
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/GameHUD.tsx",
+                                            lineNumber: 128,
+                                            columnNumber: 25
+                                        }, this)
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 123,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        className: "font-pixel",
+                                        style: {
+                                            fontSize: 9,
+                                            color: '#FFD700'
+                                        },
+                                        children: [
+                                            fragmentsCollected,
+                                            " / ",
+                                            totalFragments
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 130,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 122,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                style: {
+                                    width: 100,
+                                    height: 6,
+                                    background: '#1a1a2e',
+                                    border: '2px solid #374151'
+                                },
+                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "progress-bar",
+                                    style: {
+                                        width: `${progress}%`,
+                                        height: '100%'
+                                    }
+                                }, void 0, false, {
+                                    fileName: "[project]/components/GameHUD.tsx",
+                                    lineNumber: 143,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 135,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/GameHUD.tsx",
+                        lineNumber: 121,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex items-center gap-1.5 text-center",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelUiImage, {
+                                file: "icon_star.png",
+                                alt: "Poin",
+                                className: "h-3.5 w-3.5",
+                                style: {
+                                    width: 14,
+                                    height: 14
+                                },
+                                fallback: null
+                            }, void 0, false, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 152,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "font-pixel",
+                                        style: {
+                                            fontSize: 7,
+                                            color: '#9ca3af'
+                                        },
+                                        children: "POIN"
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 160,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "font-pixel",
+                                        style: {
+                                            fontSize: 12,
+                                            color: '#FFD700'
+                                        },
+                                        children: score.toString().padStart(4, '0')
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 163,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 159,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/GameHUD.tsx",
+                        lineNumber: 151,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "text-center",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "font-pixel",
+                                style: {
+                                    fontSize: 7,
+                                    color: '#9ca3af'
+                                },
+                                children: "WAKTU"
+                            }, void 0, false, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 171,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "font-pixel",
+                                style: {
+                                    fontSize: 10,
+                                    color: '#87CEEB'
+                                },
+                                children: [
+                                    mins,
+                                    ":",
+                                    secs
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 174,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/GameHUD.tsx",
+                        lineNumber: 170,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex items-center gap-2",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "flex flex-col items-end gap-0.5 border-2 border-amber-400/70 bg-slate-950/85 px-2 py-1",
+                                "aria-label": `Darah ${clampedHp} dari ${safeMaxHp}`,
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        className: "font-pixel",
+                                        style: {
+                                            fontSize: 6,
+                                            color: '#FCA5A5'
+                                        },
+                                        children: "HP"
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 185,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "flex items-center gap-1",
+                                        children: Array.from({
+                                            length: safeMaxHp
+                                        }).map((_, idx)=>{
+                                            const heartIndex = idx + 1;
+                                            const heartFile = clampedHp >= heartIndex ? 'heart_full.png' : clampedHp >= heartIndex - 0.5 ? 'heart_half.png' : 'heart_empty.png';
+                                            return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelUiImage, {
+                                                file: heartFile,
+                                                alt: `Heart ${heartIndex}`,
+                                                className: "h-4 w-4",
+                                                style: {
+                                                    width: 16,
+                                                    height: 16
+                                                },
+                                                fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    style: {
+                                                        fontSize: 12
+                                                    },
+                                                    children: clampedHp >= heartIndex ? '❤️' : '🖤'
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/GameHUD.tsx",
+                                                    lineNumber: 206,
+                                                    columnNumber: 23
+                                                }, this)
+                                            }, idx, false, {
+                                                fileName: "[project]/components/GameHUD.tsx",
+                                                lineNumber: 199,
+                                                columnNumber: 19
+                                            }, this);
+                                        })
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 188,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 181,
+                                columnNumber: 11
+                            }, this),
+                            onPause && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                type: "button",
+                                onClick: onPause,
+                                "aria-label": "Pause Game",
+                                className: "font-pixel pointer-events-auto cursor-pointer border-2 border-amber-300/70 bg-slate-900/90 px-2.5 py-2 text-amber-300 transition hover:bg-slate-800 active:translate-y-0.5",
+                                style: {
+                                    fontSize: 8
+                                },
+                                children: "II"
+                            }, void 0, false, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 217,
+                                columnNumber: 13
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/GameHUD.tsx",
+                        lineNumber: 180,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/components/GameHUD.tsx",
+                lineNumber: 102,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "absolute top-16 right-3 flex flex-col gap-2",
+                style: {
+                    maxWidth: 230
+                },
+                children: toasts.map((toast, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "memory-toast relative flex items-center gap-2 overflow-hidden px-3 py-2",
+                        style: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            border: `2px solid ${toast.color}`
+                        },
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelUiImage, {
+                                file: "icon_gem.png",
+                                alt: "",
+                                className: "h-4 w-4 shrink-0",
+                                style: {
+                                    width: 16,
+                                    height: 16
+                                },
+                                fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    style: {
+                                        width: 10,
+                                        height: 12,
+                                        background: toast.color,
+                                        flexShrink: 0,
+                                        imageRendering: 'pixelated'
+                                    }
+                                }, void 0, false, {
+                                    fileName: "[project]/components/GameHUD.tsx",
+                                    lineNumber: 250,
+                                    columnNumber: 17
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 244,
+                                columnNumber: 13
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "font-pixel",
+                                        style: {
+                                            fontSize: 7,
+                                            color: toast.color,
+                                            marginBottom: 2
+                                        },
+                                        children: [
+                                            "+",
+                                            toast.points,
+                                            " POIN"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 262,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "font-pixel",
+                                        style: {
+                                            fontSize: 6,
+                                            color: '#fff',
+                                            lineHeight: 1.6
+                                        },
+                                        children: [
+                                            "“",
+                                            toast.text,
+                                            "”"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/components/GameHUD.tsx",
+                                        lineNumber: 268,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/GameHUD.tsx",
+                                lineNumber: 261,
+                                columnNumber: 13
+                            }, this)
+                        ]
+                    }, `${toast.id}-${i}`, true, {
+                        fileName: "[project]/components/GameHUD.tsx",
+                        lineNumber: 236,
+                        columnNumber: 11
+                    }, this))
+            }, void 0, false, {
+                fileName: "[project]/components/GameHUD.tsx",
+                lineNumber: 231,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(KeyboardHint, {}, void 0, false, {
+                fileName: "[project]/components/GameHUD.tsx",
+                lineNumber: 280,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/components/GameHUD.tsx",
+        lineNumber: 100,
+        columnNumber: 5
+    }, this);
+}
+function KeyboardHint() {
+    const [visible, setVisible] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const timer = setTimeout(()=>setVisible(false), 5000);
+        return ()=>clearTimeout(timer);
+    }, []);
+    if (!visible) return null;
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "font-pixel absolute bottom-16 left-1/2 -translate-x-1/2 transform px-3 py-1 md:bottom-4",
+        style: {
+            fontSize: 7,
+            color: '#87CEEB',
+            background: 'rgba(0,0,0,0.65)',
+            border: '1px solid #374151',
+            whiteSpace: 'nowrap'
+        },
+        children: "WASD / ← → Gerak  |  SPACE Loncat  |  Klik Kiri Attack"
+    }, void 0, false, {
+        fileName: "[project]/components/GameHUD.tsx",
+        lineNumber: 296,
+        columnNumber: 5
+    }, this);
+}
+}),
+"[project]/components/PixelButton.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>PixelButton
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+/**
+ * components/PixelButton.tsx
+ * Tombol pixel memakai aset UI kit (/ui/elements/btn_<warna>_normal|pressed.png, 96x24 px seni)
+ * dengan fallback CSS bila gambar tidak ditemukan.
+ */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+'use client';
+;
+;
+const FALLBACK = {
+    green: {
+        bg: '#4caf50',
+        border: '#173a1c',
+        text: '#ffffff'
+    },
+    red: {
+        bg: '#e53935',
+        border: '#4a1010',
+        text: '#ffffff'
+    },
+    blue: {
+        bg: '#2b9be0',
+        border: '#0f2f4f',
+        text: '#ffffff'
+    },
+    gold: {
+        bg: '#ffc107',
+        border: '#5a3b00',
+        text: '#3a2a00'
+    }
+};
+function PixelButton({ label, onClick, color = 'green', scale = 2, artWidth = 96, disabled = false, className = '' }) {
+    const [pressed, setPressed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [failed, setFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const w = artWidth * scale;
+    const h = 24 * scale;
+    const fb = FALLBACK[color];
+    const src = `/ui/elements/btn_${color}_${pressed ? 'pressed' : 'normal'}.png`;
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+        type: "button",
+        disabled: disabled,
+        onClick: onClick,
+        onMouseDown: ()=>setPressed(true),
+        onMouseUp: ()=>setPressed(false),
+        onMouseLeave: ()=>setPressed(false),
+        onTouchStart: ()=>setPressed(true),
+        onTouchEnd: ()=>setPressed(false),
+        "aria-label": label,
+        className: `relative select-none ${disabled ? 'opacity-50' : 'cursor-pointer'} ${className}`,
+        style: {
+            width: w,
+            height: h,
+            padding: 0,
+            border: 0,
+            background: 'transparent',
+            imageRendering: 'pixelated'
+        },
+        children: [
+            !failed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                src: src,
+                alt: "",
+                draggable: false,
+                onError: ()=>setFailed(true),
+                style: {
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    imageRendering: 'pixelated'
+                }
+            }, void 0, false, {
+                fileName: "[project]/components/PixelButton.tsx",
+                lineNumber: 62,
+                columnNumber: 9
+            }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                style: {
+                    position: 'absolute',
+                    inset: 0,
+                    background: fb.bg,
+                    border: `3px solid ${fb.border}`,
+                    boxShadow: pressed ? 'none' : `0 4px 0 ${fb.border}`,
+                    transform: pressed ? 'translateY(3px)' : 'none'
+                }
+            }, void 0, false, {
+                fileName: "[project]/components/PixelButton.tsx",
+                lineNumber: 70,
+                columnNumber: 9
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "font-pixel absolute inset-0 flex items-center justify-center",
+                style: {
+                    fontSize: Math.round(4 * scale),
+                    color: FALLBACK[color].text,
+                    textShadow: color === 'gold' ? 'none' : '0 2px 0 rgba(0,0,0,0.45)',
+                    transform: pressed ? 'translateY(2px)' : 'none',
+                    paddingBottom: Math.round(2 * scale),
+                    whiteSpace: 'nowrap'
+                },
+                children: label
+            }, void 0, false, {
+                fileName: "[project]/components/PixelButton.tsx",
+                lineNumber: 77,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/components/PixelButton.tsx",
+        lineNumber: 48,
+        columnNumber: 5
+    }, this);
+}
+}),
+"[project]/components/QuestionPopup.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>QuestionPopup
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+/**
+ * components/QuestionPopup.tsx
+ * Popup soal pilihan ganda berbasis kartu.
+ *
+ * Tahap (stage):
+ *   reveal   -> semua kartu terbuka (opsi terlihat) + hitung mundur
+ *   closing  -> kartu membalik tertutup
+ *   shuffle  -> kartu diacak (posisi saling bertukar dengan animasi)
+ *   pick     -> pemain memilih satu kartu (klik / tombol 1-4), ada batas waktu
+ *   feedback -> kartu pilihan terbuka (benar/salah), lalu onAnswered() dipanggil
+ *
+ * Aset (opsional, ada fallback CSS): /ui/elements/card_back_44x60.png, card_front_44x60_{A-D}.png
+ */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$assetPath$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/assetPath.ts [app-ssr] (ecmascript)");
+'use client';
+;
+;
+;
+const REVEAL_MS = 5000;
+const CLOSE_MS = 700;
+const SWAP_COUNT = 7;
+const SWAP_MS = 320;
+const PICK_MS = 15000;
+const FEEDBACK_MS = 1600;
+const ART_W = 44;
+const ART_H = 60;
+const LETTERS = [
+    'A',
+    'B',
+    'C',
+    'D'
+];
+// ── GAMBAR DENGAN FALLBACK ────────────────────────────────────
+function CardImg({ src, fallback }) {
+    const [failed, setFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    if (failed) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+        children: fallback
+    }, void 0, false, {
+        fileName: "[project]/components/QuestionPopup.tsx",
+        lineNumber: 47,
+        columnNumber: 22
+    }, this);
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+        src: src,
+        alt: "",
+        draggable: false,
+        onError: ()=>setFailed(true),
+        style: {
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            imageRendering: 'pixelated'
+        }
+    }, void 0, false, {
+        fileName: "[project]/components/QuestionPopup.tsx",
+        lineNumber: 49,
+        columnNumber: 5
+    }, this);
+}
+function QuestionPopup({ monster, question, questionNo, questionTotal, hp, maxHp, onAnswered }) {
+    const [stage, setStage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])('reveal');
+    const [order, setOrder] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([
+        0,
+        1,
+        2,
+        3
+    ]); // order[slot] = id kartu
+    const [faceUp, setFaceUp] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([
+        true,
+        true,
+        true,
+        true
+    ]); // per id kartu
+    const [selected, setSelected] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [verdict, setVerdict] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [remaining, setRemaining] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(REVEAL_MS);
+    const [vw, setVw] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(1024);
+    const answered = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(false);
+    const pickStart = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(0);
+    const doneTimer = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const thumbUrl = (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$assetPath$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useResolvedAsset"])('monsters', monster.sheet);
+    // ── UKURAN LAYAR ────────────────────────────────────────────
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const on = ()=>setVw(window.innerWidth);
+        on();
+        window.addEventListener('resize', on);
+        return ()=>window.removeEventListener('resize', on);
+    }, []);
+    const wide = vw >= 640;
+    const scale = wide ? 3 : 2;
+    const cols = wide ? 4 : 2;
+    const gap = wide ? 14 : 10;
+    const cardW = ART_W * scale;
+    const cardH = ART_H * scale;
+    const rows = Math.ceil(4 / cols);
+    const areaW = cols * cardW + (cols - 1) * gap;
+    const areaH = rows * cardH + (rows - 1) * gap;
+    const slotPos = (slot)=>({
+            x: slot % cols * (cardW + gap),
+            y: Math.floor(slot / cols) * (cardH + gap)
+        });
+    const slotOf = (cardId)=>order.indexOf(cardId);
+    // ── JAWAB ───────────────────────────────────────────────────
+    const finish = (cardId)=>{
+        if (answered.current) return;
+        answered.current = true;
+        const correct = cardId === question.answerIndex;
+        setSelected(cardId);
+        setVerdict(cardId === null ? 'timeout' : correct ? 'correct' : 'wrong');
+        setStage('feedback');
+        // buka kartu pilihan + kartu yang benar
+        setFaceUp([
+            0,
+            1,
+            2,
+            3
+        ].map((id)=>id === cardId || id === question.answerIndex));
+        const ms = performance.now() - pickStart.current;
+        doneTimer.current = window.setTimeout(()=>onAnswered(correct, ms), FEEDBACK_MS);
+    };
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>()=>{
+            if (doneTimer.current) window.clearTimeout(doneTimer.current);
+        }, []);
+    // ── MESIN TAHAP ─────────────────────────────────────────────
+    // hitung mundur (reveal & pick)
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (stage !== 'reveal' && stage !== 'pick') return;
+        const total = stage === 'reveal' ? REVEAL_MS : PICK_MS;
+        const start = performance.now();
+        setRemaining(total);
+        const id = window.setInterval(()=>{
+            const left = total - (performance.now() - start);
+            setRemaining(Math.max(0, left));
+            if (left <= 0) {
+                window.clearInterval(id);
+                if (stage === 'reveal') {
+                    setFaceUp([
+                        false,
+                        false,
+                        false,
+                        false
+                    ]);
+                    setStage('closing');
+                } else {
+                    finish(null); // waktu habis dihitung salah
+                }
+            }
+        }, 100);
+        return ()=>window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [
+        stage
+    ]);
+    // closing -> shuffle
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (stage !== 'closing') return;
+        const t = window.setTimeout(()=>setStage('shuffle'), CLOSE_MS);
+        return ()=>window.clearTimeout(t);
+    }, [
+        stage
+    ]);
+    // shuffle -> pick
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (stage !== 'shuffle') return;
+        let n = 0;
+        let after;
+        const id = window.setInterval(()=>{
+            n += 1;
+            setOrder((o)=>{
+                const a = [
+                    ...o
+                ];
+                const i = Math.floor(Math.random() * 4);
+                let j = Math.floor(Math.random() * 4);
+                while(j === i)j = Math.floor(Math.random() * 4);
+                [a[i], a[j]] = [
+                    a[j],
+                    a[i]
+                ];
+                return a;
+            });
+            if (n >= SWAP_COUNT) {
+                window.clearInterval(id);
+                after = window.setTimeout(()=>{
+                    pickStart.current = performance.now();
+                    setStage('pick');
+                }, SWAP_MS + 80);
+            }
+        }, SWAP_MS);
+        return ()=>{
+            window.clearInterval(id);
+            if (after) window.clearTimeout(after);
+        };
+    }, [
+        stage
+    ]);
+    // tombol 1-4 = kartu pada slot ke-1..4
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (stage !== 'pick') return;
+        const onKey = (e)=>{
+            const n = Number(e.key);
+            if (n >= 1 && n <= 4) finish(order[n - 1]);
+        };
+        window.addEventListener('keydown', onKey);
+        return ()=>window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [
+        stage,
+        order
+    ]);
+    // ── TAMPILAN ────────────────────────────────────────────────
+    const total = stage === 'reveal' ? REVEAL_MS : PICK_MS;
+    const pct = stage === 'reveal' || stage === 'pick' ? remaining / total * 100 : stage === 'feedback' ? 0 : 100;
+    const barColor = pct > 50 ? '#4caf50' : pct > 25 ? '#ffc107' : '#e53935';
+    const secs = Math.ceil(remaining / 1000);
+    const status = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>{
+        switch(stage){
+            case 'reveal':
+                return `HAFALKAN OPSI! ${secs}`;
+            case 'closing':
+                return 'KARTU DITUTUP...';
+            case 'shuffle':
+                return 'KARTU DIACAK!';
+            case 'pick':
+                return `PILIH JAWABANMU (1-4)  ${secs}`;
+            default:
+                return verdict === 'correct' ? 'BENAR!' : verdict === 'timeout' ? 'WAKTU HABIS!' : 'SALAH!';
+        }
+    }, [
+        stage,
+        secs,
+        verdict
+    ]);
+    const statusColor = stage === 'feedback' ? verdict === 'correct' ? '#8cf060' : '#ff5c7a' : '#f48fb1';
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto p-3 sm:items-center",
+        style: {
+            background: 'rgba(0,0,0,0.78)'
+        },
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": `Soal ${questionNo} dari ${questionTotal}`,
+        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "w-full",
+            style: {
+                maxWidth: Math.max(areaW + 48, 360),
+                background: '#2d3550',
+                border: '4px solid #ffd600',
+                boxShadow: '6px 6px 0 #141a2e',
+                padding: 14
+            },
+            children: [
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "mb-3 flex items-center gap-3",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            "aria-hidden": true,
+                            style: {
+                                width: 48,
+                                height: 48,
+                                flexShrink: 0,
+                                imageRendering: 'pixelated',
+                                ...thumbUrl ? {
+                                    backgroundImage: `url(${thumbUrl})`,
+                                    backgroundSize: '900% 100%',
+                                    backgroundPosition: '0 0',
+                                    backgroundRepeat: 'no-repeat'
+                                } : {
+                                    backgroundColor: '#46527f'
+                                }
+                            },
+                            children: thumbUrl === null && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                style: {
+                                    fontSize: 28
+                                },
+                                children: "👾"
+                            }, void 0, false, {
+                                fileName: "[project]/components/QuestionPopup.tsx",
+                                lineNumber: 235,
+                                columnNumber: 35
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "[project]/components/QuestionPopup.tsx",
+                            lineNumber: 226,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "min-w-0 flex-1",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "font-pixel",
+                                    style: {
+                                        fontSize: 10,
+                                        color: '#ffd600'
+                                    },
+                                    children: monster.name.toUpperCase()
+                                }, void 0, false, {
+                                    fileName: "[project]/components/QuestionPopup.tsx",
+                                    lineNumber: 238,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "font-pixel",
+                                    style: {
+                                        fontSize: 8,
+                                        color: '#98fb98',
+                                        marginTop: 4
+                                    },
+                                    children: [
+                                        "SOAL ",
+                                        questionNo,
+                                        "/",
+                                        questionTotal
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/components/QuestionPopup.tsx",
+                                    lineNumber: 239,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/components/QuestionPopup.tsx",
+                            lineNumber: 237,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                            className: "font-pixel",
+                            style: {
+                                fontSize: 12,
+                                color: '#ff5c7a',
+                                whiteSpace: 'nowrap'
+                            },
+                            "aria-label": `Darah ${hp} dari ${maxHp}`,
+                            children: [
+                                '♥'.repeat(hp),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                    style: {
+                                        color: '#4a4f6a'
+                                    },
+                                    children: '♥'.repeat(Math.max(0, maxHp - hp))
+                                }, void 0, false, {
+                                    fileName: "[project]/components/QuestionPopup.tsx",
+                                    lineNumber: 245,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/components/QuestionPopup.tsx",
+                            lineNumber: 243,
+                            columnNumber: 11
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/components/QuestionPopup.tsx",
+                    lineNumber: 225,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    style: {
+                        background: '#141a2e',
+                        border: '2px solid #46527f',
+                        padding: 12,
+                        minHeight: 64
+                    },
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "font-pixel",
+                        style: {
+                            fontSize: wide ? 11 : 9,
+                            color: '#fff',
+                            lineHeight: 1.9
+                        },
+                        children: question.text
+                    }, void 0, false, {
+                        fileName: "[project]/components/QuestionPopup.tsx",
+                        lineNumber: 251,
+                        columnNumber: 11
+                    }, this)
+                }, void 0, false, {
+                    fileName: "[project]/components/QuestionPopup.tsx",
+                    lineNumber: 250,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                    className: "font-pixel mt-3 text-center",
+                    style: {
+                        fontSize: 9,
+                        color: statusColor
+                    },
+                    "aria-live": "polite",
+                    children: status
+                }, void 0, false, {
+                    fileName: "[project]/components/QuestionPopup.tsx",
+                    lineNumber: 257,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "mx-auto mt-2 mb-4",
+                    style: {
+                        width: areaW,
+                        maxWidth: '100%',
+                        height: 8,
+                        background: '#0a0d18',
+                        border: '2px solid #46527f'
+                    },
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        style: {
+                            width: `${pct}%`,
+                            height: '100%',
+                            background: barColor,
+                            transition: 'width 100ms linear'
+                        }
+                    }, void 0, false, {
+                        fileName: "[project]/components/QuestionPopup.tsx",
+                        lineNumber: 261,
+                        columnNumber: 11
+                    }, this)
+                }, void 0, false, {
+                    fileName: "[project]/components/QuestionPopup.tsx",
+                    lineNumber: 260,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "relative mx-auto",
+                    style: {
+                        width: areaW,
+                        height: areaH,
+                        maxWidth: '100%'
+                    },
+                    children: [
+                        0,
+                        1,
+                        2,
+                        3
+                    ].map((id)=>{
+                        const pos = slotPos(slotOf(id));
+                        const isSel = selected === id;
+                        const isAns = id === question.answerIndex;
+                        const showVerdict = stage === 'feedback' && faceUp[id];
+                        const tint = showVerdict ? isAns ? 'rgba(76,175,80,0.45)' : isSel ? 'rgba(229,57,53,0.5)' : '' : '';
+                        const glow = showVerdict ? isAns ? '0 0 0 3px #8cf060' : isSel ? '0 0 0 3px #ff5c7a' : 'none' : 'none';
+                        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                            type: "button",
+                            disabled: stage !== 'pick',
+                            onClick: ()=>finish(id),
+                            "aria-label": stage === 'reveal' || faceUp[id] ? `Kartu ${LETTERS[id]}: ${question.options[id]}` : 'Kartu tertutup',
+                            className: "absolute p-0",
+                            style: {
+                                width: cardW,
+                                height: cardH,
+                                left: 0,
+                                top: 0,
+                                border: 0,
+                                background: 'transparent',
+                                transform: `translate(${pos.x}px, ${pos.y}px)`,
+                                transition: `transform ${SWAP_MS - 20}ms ease-in-out`,
+                                perspective: 700,
+                                cursor: stage === 'pick' ? 'pointer' : 'default',
+                                boxShadow: glow,
+                                zIndex: isSel ? 2 : 1
+                            },
+                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                style: {
+                                    position: 'relative',
+                                    width: '100%',
+                                    height: '100%',
+                                    transformStyle: 'preserve-3d',
+                                    transition: 'transform 500ms',
+                                    transform: faceUp[id] ? 'rotateY(0deg)' : 'rotateY(180deg)'
+                                },
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        style: {
+                                            position: 'absolute',
+                                            inset: 0,
+                                            backfaceVisibility: 'hidden'
+                                        },
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(CardImg, {
+                                                src: `/ui/elements/card_front_44x60_${LETTERS[id]}.png`,
+                                                fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    style: {
+                                                        position: 'absolute',
+                                                        inset: 0,
+                                                        background: '#fff3d6',
+                                                        border: '4px solid #ffd600'
+                                                    },
+                                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                        className: "font-pixel",
+                                                        style: {
+                                                            position: 'absolute',
+                                                            left: 6,
+                                                            top: 6,
+                                                            fontSize: 10,
+                                                            color: '#2d3550'
+                                                        },
+                                                        children: LETTERS[id]
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/components/QuestionPopup.tsx",
+                                                        lineNumber: 303,
+                                                        columnNumber: 27
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/QuestionPopup.tsx",
+                                                    lineNumber: 302,
+                                                    columnNumber: 25
+                                                }, this)
+                                            }, void 0, false, {
+                                                fileName: "[project]/components/QuestionPopup.tsx",
+                                                lineNumber: 299,
+                                                columnNumber: 21
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                className: "font-pixel absolute flex items-center justify-center text-center",
+                                                style: {
+                                                    left: 8 * scale,
+                                                    top: 22 * scale,
+                                                    width: (ART_W - 16) * scale,
+                                                    height: 32 * scale,
+                                                    fontSize: wide ? 9 : 7,
+                                                    lineHeight: 1.5,
+                                                    color: '#3a2a00',
+                                                    wordBreak: 'break-word',
+                                                    overflow: 'hidden'
+                                                },
+                                                children: question.options[id]
+                                            }, void 0, false, {
+                                                fileName: "[project]/components/QuestionPopup.tsx",
+                                                lineNumber: 309,
+                                                columnNumber: 21
+                                            }, this),
+                                            tint && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                style: {
+                                                    position: 'absolute',
+                                                    inset: 0,
+                                                    background: tint
+                                                }
+                                            }, void 0, false, {
+                                                fileName: "[project]/components/QuestionPopup.tsx",
+                                                lineNumber: 318,
+                                                columnNumber: 30
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/components/QuestionPopup.tsx",
+                                        lineNumber: 298,
+                                        columnNumber: 19
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        style: {
+                                            position: 'absolute',
+                                            inset: 0,
+                                            backfaceVisibility: 'hidden',
+                                            transform: 'rotateY(180deg)'
+                                        },
+                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(CardImg, {
+                                            src: "/ui/elements/card_back_44x60.png",
+                                            fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                style: {
+                                                    position: 'absolute',
+                                                    inset: 0,
+                                                    background: '#5b3fa0',
+                                                    border: '4px solid #ffd600'
+                                                },
+                                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    style: {
+                                                        position: 'absolute',
+                                                        inset: 0,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        fontSize: 28
+                                                    },
+                                                    children: "💎"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/QuestionPopup.tsx",
+                                                    lineNumber: 326,
+                                                    columnNumber: 27
+                                                }, this)
+                                            }, void 0, false, {
+                                                fileName: "[project]/components/QuestionPopup.tsx",
+                                                lineNumber: 325,
+                                                columnNumber: 25
+                                            }, this)
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/QuestionPopup.tsx",
+                                            lineNumber: 322,
+                                            columnNumber: 21
+                                        }, this)
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/QuestionPopup.tsx",
+                                        lineNumber: 321,
+                                        columnNumber: 19
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/components/QuestionPopup.tsx",
+                                lineNumber: 291,
+                                columnNumber: 17
+                            }, this)
+                        }, id, false, {
+                            fileName: "[project]/components/QuestionPopup.tsx",
+                            lineNumber: 274,
+                            columnNumber: 15
+                        }, this);
+                    })
+                }, void 0, false, {
+                    fileName: "[project]/components/QuestionPopup.tsx",
+                    lineNumber: 265,
+                    columnNumber: 9
+                }, this)
+            ]
+        }, void 0, true, {
+            fileName: "[project]/components/QuestionPopup.tsx",
+            lineNumber: 214,
+            columnNumber: 7
+        }, this)
+    }, void 0, false, {
+        fileName: "[project]/components/QuestionPopup.tsx",
+        lineNumber: 207,
+        columnNumber: 5
+    }, this);
+}
+}),
+"[project]/components/ResultPopup.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>ResultPopup
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+/**
+ * components/ResultPopup.tsx
+ * Popup hasil / rekap poin game (Menang atau Kalah).
+ * Menampilkan: status + indikator syarat menang, rekap poin berbobot, statistik, dan tombol aksi.
+ * Murni presentasional - data dihitung oleh lib/gameState.ts (finalBreakdown).
+ */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/lib/gameData.ts [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/PixelButton.tsx [app-ssr] (ecmascript)");
+'use client';
+;
+;
+;
+;
+const mmss = (s)=>`${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
+function useCountUp(target, ms = 900) {
+    const [v, setV] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const start = performance.now();
+        let raf = 0;
+        const tick = (t)=>{
+            const p = Math.min(1, (t - start) / ms);
+            setV(Math.round(target * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return ()=>cancelAnimationFrame(raf);
+    }, [
+        target,
+        ms
+    ]);
+    return v;
+}
+function Check({ ok, children }) {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("li", {
+        className: "flex items-center gap-2",
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                "aria-hidden": true,
+                className: "font-pixel flex items-center justify-center",
+                style: {
+                    width: 16,
+                    height: 16,
+                    fontSize: 10,
+                    background: ok ? '#2e7d32' : '#a52422',
+                    color: '#fff',
+                    border: '2px solid #141a2e',
+                    flexShrink: 0
+                },
+                children: ok ? '✓' : '✕'
+            }, void 0, false, {
+                fileName: "[project]/components/ResultPopup.tsx",
+                lineNumber: 56,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "font-pixel",
+                style: {
+                    fontSize: 8,
+                    color: ok ? '#8cf060' : '#ff9a90',
+                    lineHeight: 1.6
+                },
+                children: children
+            }, void 0, false, {
+                fileName: "[project]/components/ResultPopup.tsx",
+                lineNumber: 63,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/components/ResultPopup.tsx",
+        lineNumber: 55,
+        columnNumber: 5
+    }, this);
+}
+function Row({ label, value, dim = false, strong = false }) {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "flex items-baseline justify-between gap-3",
+        style: {
+            opacity: dim ? 0.45 : 1
+        },
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "font-pixel",
+                style: {
+                    fontSize: 8,
+                    color: strong ? '#ffd600' : '#cbd5e1',
+                    lineHeight: 1.7
+                },
+                children: label
+            }, void 0, false, {
+                fileName: "[project]/components/ResultPopup.tsx",
+                lineNumber: 73,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "font-pixel",
+                style: {
+                    fontSize: strong ? 12 : 9,
+                    color: strong ? '#ffd600' : '#fff'
+                },
+                children: value
+            }, void 0, false, {
+                fileName: "[project]/components/ResultPopup.tsx",
+                lineNumber: 74,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/components/ResultPopup.tsx",
+        lineNumber: 72,
+        columnNumber: 5
+    }, this);
+}
+function ResultPopup({ data, onRestart, onPickCharacter, onHome }) {
+    const win = data.status === 'win';
+    const b = data.breakdown;
+    const total = useCountUp(b.total);
+    const accent = win ? '#ffd600' : '#e53935';
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-3 sm:items-center",
+        style: {
+            background: 'rgba(0,0,0,0.8)'
+        },
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": win ? 'Hasil: Menang' : 'Hasil: Kalah',
+        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            style: {
+                width: '100%',
+                maxWidth: 560,
+                background: '#2d3550',
+                border: `4px solid ${accent}`,
+                boxShadow: '6px 6px 0 #141a2e'
+            },
+            children: [
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "font-pixel text-center",
+                    style: {
+                        background: win ? 'linear-gradient(#fff176,#ffc107)' : 'linear-gradient(#ff8a80,#e53935)',
+                        color: win ? '#3a2a00' : '#fff',
+                        padding: '10px 8px',
+                        fontSize: 14,
+                        borderBottom: '4px solid #141a2e'
+                    },
+                    children: win ? '★ MENANG! ★' : 'KALAH - DARAH HABIS'
+                }, void 0, false, {
+                    fileName: "[project]/components/ResultPopup.tsx",
+                    lineNumber: 95,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "grid gap-4 p-4 sm:grid-cols-2",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex flex-col gap-3",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    style: {
+                                        background: '#141a2e',
+                                        border: '2px solid #46527f',
+                                        padding: 10
+                                    },
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                            className: "font-pixel mb-2",
+                                            style: {
+                                                fontSize: 8,
+                                                color: '#87ceeb'
+                                            },
+                                            children: "SYARAT MENANG"
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 109,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("ul", {
+                                            className: "flex flex-col gap-2",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Check, {
+                                                    ok: data.conditions.allMonsters,
+                                                    children: [
+                                                        "Semua monster dikalahkan (",
+                                                        data.monstersDefeated,
+                                                        "/",
+                                                        data.totalMonsters,
+                                                        ")"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/components/ResultPopup.tsx",
+                                                    lineNumber: 111,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Check, {
+                                                    ok: data.conditions.allFragments,
+                                                    children: [
+                                                        "Semua serpihan memori terambil (",
+                                                        data.fragments,
+                                                        "/",
+                                                        data.totalFragments,
+                                                        ")"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/components/ResultPopup.tsx",
+                                                    lineNumber: 114,
+                                                    columnNumber: 17
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 110,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/components/ResultPopup.tsx",
+                                    lineNumber: 108,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    style: {
+                                        background: '#141a2e',
+                                        border: '2px solid #46527f',
+                                        padding: 10
+                                    },
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                            className: "font-pixel mb-2",
+                                            style: {
+                                                fontSize: 8,
+                                                color: '#87ceeb'
+                                            },
+                                            children: "STATISTIK"
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 121,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "flex flex-col gap-1.5",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                                    label: "Monster kalah",
+                                                    value: `${data.monstersDefeated}/${data.totalMonsters}`
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/ResultPopup.tsx",
+                                                    lineNumber: 123,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                                    label: "Serpihan memori",
+                                                    value: `${data.fragments}/${data.totalFragments}`
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/ResultPopup.tsx",
+                                                    lineNumber: 124,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                                    label: "Sisa darah",
+                                                    value: `${data.hp}/${data.maxHp}`
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/ResultPopup.tsx",
+                                                    lineNumber: 125,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                                    label: "Waktu bermain",
+                                                    value: mmss(data.timeSec)
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/ResultPopup.tsx",
+                                                    lineNumber: 126,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                                    label: "Jawaban salah",
+                                                    value: `${data.mistakes}`
+                                                }, void 0, false, {
+                                                    fileName: "[project]/components/ResultPopup.tsx",
+                                                    lineNumber: 127,
+                                                    columnNumber: 17
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 122,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/components/ResultPopup.tsx",
+                                    lineNumber: 120,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/components/ResultPopup.tsx",
+                            lineNumber: 107,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            style: {
+                                background: '#141a2e',
+                                border: '2px solid #46527f',
+                                padding: 10
+                            },
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "font-pixel mb-2",
+                                    style: {
+                                        fontSize: 8,
+                                        color: '#87ceeb'
+                                    },
+                                    children: "REKAP POIN"
+                                }, void 0, false, {
+                                    fileName: "[project]/components/ResultPopup.tsx",
+                                    lineNumber: 134,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "flex flex-col gap-1.5",
+                                    children: [
+                                        __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["MONSTERS"].map((m, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                                label: `${i === 2 ? 'Boss' : `Monster ${m.id}`}: ${m.name}`,
+                                                value: `+${b.monsters[i] ?? 0}`,
+                                                dim: !(b.monsters[i] > 0)
+                                            }, m.id, false, {
+                                                fileName: "[project]/components/ResultPopup.tsx",
+                                                lineNumber: 137,
+                                                columnNumber: 17
+                                            }, this)),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                            label: "Bonus ketepatan & kecepatan",
+                                            value: `+${b.questionBonus}`,
+                                            dim: b.questionBonus === 0
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 139,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                            label: "Serpihan memori",
+                                            value: `+${b.fragments}`,
+                                            dim: b.fragments === 0
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 140,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                            label: "Bonus sisa darah",
+                                            value: `+${b.hpBonus}`,
+                                            dim: !win
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 141,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                            label: "Bonus waktu",
+                                            value: `+${b.timeBonus}`,
+                                            dim: !win
+                                        }, void 0, false, {
+                                            fileName: "[project]/components/ResultPopup.tsx",
+                                            lineNumber: 142,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/components/ResultPopup.tsx",
+                                    lineNumber: 135,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    style: {
+                                        borderTop: '2px dashed #46527f',
+                                        marginTop: 10,
+                                        paddingTop: 10
+                                    },
+                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Row, {
+                                        label: "TOTAL POIN",
+                                        value: total.toString().padStart(4, '0'),
+                                        strong: true
+                                    }, void 0, false, {
+                                        fileName: "[project]/components/ResultPopup.tsx",
+                                        lineNumber: 145,
+                                        columnNumber: 15
+                                    }, this)
+                                }, void 0, false, {
+                                    fileName: "[project]/components/ResultPopup.tsx",
+                                    lineNumber: 144,
+                                    columnNumber: 13
+                                }, this),
+                                !win && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "font-pixel mt-3",
+                                    style: {
+                                        fontSize: 7,
+                                        color: '#94a3b8',
+                                        lineHeight: 1.8
+                                    },
+                                    children: "Bonus darah & waktu hanya diberikan saat menang."
+                                }, void 0, false, {
+                                    fileName: "[project]/components/ResultPopup.tsx",
+                                    lineNumber: 148,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/components/ResultPopup.tsx",
+                            lineNumber: 133,
+                            columnNumber: 11
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/components/ResultPopup.tsx",
+                    lineNumber: 105,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "flex flex-wrap items-center justify-center gap-3 p-4 pt-0",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                            label: "MAIN LAGI",
+                            color: "green",
+                            onClick: onRestart,
+                            scale: 2
+                        }, void 0, false, {
+                            fileName: "[project]/components/ResultPopup.tsx",
+                            lineNumber: 157,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                            label: "PILIH KARAKTER",
+                            color: "blue",
+                            onClick: onPickCharacter,
+                            scale: 2
+                        }, void 0, false, {
+                            fileName: "[project]/components/ResultPopup.tsx",
+                            lineNumber: 158,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelButton$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                            label: "KE AWAL",
+                            color: "red",
+                            onClick: onHome,
+                            scale: 2
+                        }, void 0, false, {
+                            fileName: "[project]/components/ResultPopup.tsx",
+                            lineNumber: 159,
+                            columnNumber: 11
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/components/ResultPopup.tsx",
+                    lineNumber: 156,
+                    columnNumber: 9
+                }, this)
+            ]
+        }, void 0, true, {
+            fileName: "[project]/components/ResultPopup.tsx",
+            lineNumber: 93,
+            columnNumber: 7
+        }, this)
+    }, void 0, false, {
+        fileName: "[project]/components/ResultPopup.tsx",
+        lineNumber: 86,
+        columnNumber: 5
+    }, this);
+}
+}),
+"[project]/components/TouchControls.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>TouchControls
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+/**
+ * components/TouchControls.tsx
+ * D-pad + tombol aksi (LONCAT & SERANG) untuk mobile / layar sentuh.
+ * Memakai aset UI kit memori_pack_v2 dengan fallback bila gambar gagal dimuat.
+ * Mengirim event pada `window` yang didengarkan oleh lib/kaboomGame.ts:
+ *   game_left, game_right, game_stop_h, game_jump, game_attack
+ */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+'use client';
+;
+;
+function dispatch(name) {
+    if ("TURBOPACK compile-time falsy", 0) //TURBOPACK unreachable
+    ;
+}
+function PixelPadButton({ normalSrc, pressedSrc, fallbackLabel, ariaLabel, width, height, disabled = false, onPressStart, onPressEnd }) {
+    const [pressed, setPressed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [failedSrc, setFailedSrc] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
+    const activeSrc = pressed ? pressedSrc : normalSrc;
+    const imgFailed = Boolean(failedSrc[activeSrc]);
+    const handleDown = (e)=>{
+        e.preventDefault();
+        if (disabled) return;
+        setPressed(true);
+        onPressStart?.();
+    };
+    const handleUp = (e)=>{
+        e?.preventDefault();
+        if (!pressed) return;
+        setPressed(false);
+        onPressEnd?.();
+    };
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+        type: "button",
+        disabled: disabled,
+        onTouchStart: handleDown,
+        onTouchEnd: handleUp,
+        onTouchCancel: handleUp,
+        onMouseDown: handleDown,
+        onMouseUp: handleUp,
+        onMouseLeave: handleUp,
+        "aria-label": ariaLabel,
+        className: `relative flex items-center justify-center select-none transition-transform duration-75 ${disabled ? 'cursor-default opacity-45' : 'cursor-pointer active:scale-95'}`,
+        style: {
+            width,
+            height,
+            imageRendering: 'pixelated'
+        },
+        children: !imgFailed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+            src: activeSrc,
+            alt: ariaLabel,
+            onError: ()=>setFailedSrc((prev)=>({
+                        ...prev,
+                        [activeSrc]: true
+                    })),
+            draggable: false,
+            className: "h-full w-full object-contain [image-rendering:pixelated]"
+        }, void 0, false, {
+            fileName: "[project]/components/TouchControls.tsx",
+            lineNumber: 84,
+            columnNumber: 9
+        }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+            className: "font-pixel flex h-full w-full items-center justify-center border-2 border-white/70 bg-slate-900/80 text-xs text-white",
+            children: fallbackLabel
+        }, void 0, false, {
+            fileName: "[project]/components/TouchControls.tsx",
+            lineNumber: 92,
+            columnNumber: 9
+        }, this)
+    }, void 0, false, {
+        fileName: "[project]/components/TouchControls.tsx",
+        lineNumber: 68,
+        columnNumber: 5
+    }, this);
+}
+function TouchControls({ forceShow = false }) {
+    const leftRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(false);
+    const rightRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(false);
+    const [jumpPressed, setJumpPressed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [jumpBtnFailed, setJumpBtnFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [atkPressed, setAtkPressed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [atkBtnFailed, setAtkBtnFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const startLeft = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>{
+        if (leftRef.current) return;
+        leftRef.current = true;
+        const loop = ()=>{
+            if (!leftRef.current) return;
+            dispatch('game_left');
+            requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+    }, []);
+    const stopLeft = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>{
+        leftRef.current = false;
+        dispatch('game_stop_h');
+    }, []);
+    const startRight = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>{
+        if (rightRef.current) return;
+        rightRef.current = true;
+        const loop = ()=>{
+            if (!rightRef.current) return;
+            dispatch('game_right');
+            requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+    }, []);
+    const stopRight = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>{
+        rightRef.current = false;
+        dispatch('game_stop_h');
+    }, []);
+    const handleJumpDown = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((e)=>{
+        e.preventDefault();
+        setJumpPressed(true);
+        dispatch('game_jump');
+    }, []);
+    const handleJumpUp = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((e)=>{
+        e?.preventDefault();
+        setJumpPressed(false);
+    }, []);
+    const handleAtkDown = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((e)=>{
+        e.preventDefault();
+        setAtkPressed(true);
+        dispatch('game_attack');
+    }, []);
+    const handleAtkUp = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((e)=>{
+        e?.preventDefault();
+        setAtkPressed(false);
+    }, []);
+    const jumpBtnSrc = jumpPressed ? '/ui/elements/btn_green_pressed.png' : '/ui/elements/btn_green_normal.png';
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: `${forceShow ? 'flex' : 'flex md:hidden'} pointer-events-none fixed right-0 bottom-0 left-0 z-50 items-end justify-between px-4 pt-2 pb-4`,
+        style: {
+            background: 'linear-gradient(transparent, rgba(0,0,0,0.38))'
+        },
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "pointer-events-auto flex items-center gap-1.5",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelPadButton, {
+                        normalSrc: "/ui/elements/dpad_left_normal.png",
+                        pressedSrc: "/ui/elements/dpad_left_pressed.png",
+                        fallbackLabel: "◀",
+                        ariaLabel: "Move Left",
+                        width: 56,
+                        height: 56,
+                        onPressStart: startLeft,
+                        onPressEnd: stopLeft
+                    }, void 0, false, {
+                        fileName: "[project]/components/TouchControls.tsx",
+                        lineNumber: 171,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex flex-col gap-1.5",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelPadButton, {
+                                normalSrc: "/ui/elements/dpad_up_normal.png",
+                                pressedSrc: "/ui/elements/dpad_up_pressed.png",
+                                fallbackLabel: "▲",
+                                ariaLabel: "Jump",
+                                width: 56,
+                                height: 56,
+                                onPressStart: ()=>dispatch('game_jump')
+                            }, void 0, false, {
+                                fileName: "[project]/components/TouchControls.tsx",
+                                lineNumber: 182,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelPadButton, {
+                                normalSrc: "/ui/elements/dpad_down_normal.png",
+                                pressedSrc: "/ui/elements/dpad_down_pressed.png",
+                                fallbackLabel: "▼",
+                                ariaLabel: "Down (unused)",
+                                width: 56,
+                                height: 56,
+                                disabled: true
+                            }, void 0, false, {
+                                fileName: "[project]/components/TouchControls.tsx",
+                                lineNumber: 191,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/TouchControls.tsx",
+                        lineNumber: 181,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelPadButton, {
+                        normalSrc: "/ui/elements/dpad_right_normal.png",
+                        pressedSrc: "/ui/elements/dpad_right_pressed.png",
+                        fallbackLabel: "▶",
+                        ariaLabel: "Move Right",
+                        width: 56,
+                        height: 56,
+                        onPressStart: startRight,
+                        onPressEnd: stopRight
+                    }, void 0, false, {
+                        fileName: "[project]/components/TouchControls.tsx",
+                        lineNumber: 201,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/components/TouchControls.tsx",
+                lineNumber: 170,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "pointer-events-auto flex items-end gap-3",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                        type: "button",
+                        onTouchStart: handleAtkDown,
+                        onTouchEnd: handleAtkUp,
+                        onTouchCancel: handleAtkUp,
+                        onMouseDown: handleAtkDown,
+                        onMouseUp: handleAtkUp,
+                        onMouseLeave: handleAtkUp,
+                        "aria-label": "Serang (pedang)",
+                        className: "relative flex h-16 w-16 cursor-pointer items-center justify-center select-none",
+                        style: {
+                            imageRendering: 'pixelated',
+                            transform: atkPressed ? 'translateY(3px) scale(0.95)' : 'none',
+                            filter: atkPressed ? 'brightness(0.85)' : 'none',
+                            transition: 'transform 60ms, filter 60ms'
+                        },
+                        children: !atkBtnFailed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                            src: "/ui/elements/btn_attack.png",
+                            alt: "Serang",
+                            onError: ()=>setAtkBtnFailed(true),
+                            draggable: false,
+                            className: "h-full w-full object-contain [image-rendering:pixelated]"
+                        }, void 0, false, {
+                            fileName: "[project]/components/TouchControls.tsx",
+                            lineNumber: 234,
+                            columnNumber: 13
+                        }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                            className: "font-pixel flex h-full w-full items-center justify-center border-2 border-red-200 bg-red-600/90 text-[10px] text-white",
+                            children: "⚔"
+                        }, void 0, false, {
+                            fileName: "[project]/components/TouchControls.tsx",
+                            lineNumber: 242,
+                            columnNumber: 13
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "[project]/components/TouchControls.tsx",
+                        lineNumber: 216,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                        type: "button",
+                        onTouchStart: handleJumpDown,
+                        onTouchEnd: handleJumpUp,
+                        onTouchCancel: handleJumpUp,
+                        onMouseDown: handleJumpDown,
+                        onMouseUp: handleJumpUp,
+                        onMouseLeave: handleJumpUp,
+                        "aria-label": "Jump (Action Button)",
+                        className: "relative flex h-16 w-20 cursor-pointer items-center justify-center select-none active:scale-95",
+                        style: {
+                            imageRendering: 'pixelated'
+                        },
+                        children: [
+                            !jumpBtnFailed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                                src: jumpBtnSrc,
+                                alt: "Jump",
+                                onError: ()=>setJumpBtnFailed(true),
+                                draggable: false,
+                                className: "h-full w-full object-contain [image-rendering:pixelated]"
+                            }, void 0, false, {
+                                fileName: "[project]/components/TouchControls.tsx",
+                                lineNumber: 262,
+                                columnNumber: 13
+                            }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "font-pixel flex h-full w-full items-center justify-center border-2 border-emerald-200 bg-emerald-600/90 text-[10px] text-white",
+                                children: "JUMP"
+                            }, void 0, false, {
+                                fileName: "[project]/components/TouchControls.tsx",
+                                lineNumber: 270,
+                                columnNumber: 13
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "font-pixel pointer-events-none absolute text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.85)]",
+                                style: {
+                                    fontSize: 8
+                                },
+                                children: "JUMP"
+                            }, void 0, false, {
+                                fileName: "[project]/components/TouchControls.tsx",
+                                lineNumber: 274,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/components/TouchControls.tsx",
+                        lineNumber: 249,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/components/TouchControls.tsx",
+                lineNumber: 214,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/components/TouchControls.tsx",
+        lineNumber: 165,
+        columnNumber: 5
+    }, this);
+}
+}),
+"[project]/lib/assetPath.ts [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "BLANK_PNG",
+    ()=>BLANK_PNG,
+    "resolveAsset",
+    ()=>resolveAsset,
+    "useResolvedAsset",
+    ()=>useResolvedAsset
+]);
+/**
+ * lib/assetPath.ts
+ * Pencari lokasi aset di folder /public (dipakai Kaboom & komponen React).
+ * Mencoba beberapa folder umum: /sprites/<jenis>, /tilesets/<jenis>, /ui/..., dll.
+ * Hasil di-cache agar tidak melakukan HEAD request berulang.
+ */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+;
+const BLANK_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+function candidateDirs(kind) {
+    if (kind === 'ui') return [
+        '/ui/elements',
+        '/ui/popups',
+        '/ui',
+        '/sprites/ui',
+        '/tilesets/ui'
+    ];
+    const dirs = [
+        `/sprites/${kind}`,
+        `/sprites`,
+        `/tilesets/${kind}`,
+        `/tilesets`,
+        `/${kind}`,
+        `/assets/${kind}`,
+        `/assets`,
+        ``
+    ];
+    if (kind === 'backgrounds') dirs.splice(2, 0, '/tilesets/scenes', '/sprites/scenes', '/scenes');
+    return dirs;
+}
+async function exists(url) {
+    try {
+        const res = await fetch(url, {
+            method: 'HEAD',
+            cache: 'force-cache'
+        });
+        return res.ok && (res.headers.get('content-type') ?? '').startsWith('image');
+    } catch  {
+        return false;
+    }
+}
+const cache = new Map();
+function resolveAsset(kind, files) {
+    const key = `${kind}:${files.join('|')}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const p = (async ()=>{
+        for (const dir of candidateDirs(kind)){
+            for (const f of files){
+                const url = `${dir}/${f}`.replace(/\/{2,}/g, '/');
+                if (await exists(url)) return url;
+            }
+        }
+        console.warn(`[Memori] Aset tidak ditemukan: ${files.join(' | ')} (dicoba: ${candidateDirs(kind).join(', ')})`);
+        return null;
+    })();
+    cache.set(key, p);
+    return p;
+}
+function useResolvedAsset(kind, file) {
+    const [url, setUrl] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(undefined);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        let alive = true;
+        resolveAsset(kind, [
+            file
+        ]).then((u)=>alive && setUrl(u));
+        return ()=>{
+            alive = false;
+        };
+    }, [
+        kind,
+        file
+    ]);
+    return url;
+}
+}),
+"[project]/lib/gameData.ts [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+/**
+ * lib/gameData.ts
+ * Struktur data soal, monster, dan sistem poin berbobot.
+ * Ganti isi QUESTIONS sesuai materi Anda - jumlah soal per monster = panjang array `questions`.
+ */ // ── EVENT WINDOW (React <-> Kaboom) ──────────────────────────
+__turbopack_context__.s([
+    "EVT",
+    ()=>EVT,
+    "FRAGMENT_SLOTS",
+    ()=>FRAGMENT_SLOTS,
+    "MAX_HP",
+    ()=>MAX_HP,
+    "MONSTERS",
+    ()=>MONSTERS,
+    "SCORING",
+    ()=>SCORING,
+    "TOTAL_QUESTIONS",
+    ()=>TOTAL_QUESTIONS,
+    "calcBreakdown",
+    ()=>calcBreakdown,
+    "shuffleArray",
+    ()=>shuffleArray,
+    "speedBonus",
+    ()=>speedBonus
+]);
+const EVT = {
+    left: 'game_left',
+    right: 'game_right',
+    stopH: 'game_stop_h',
+    jump: 'game_jump',
+    attack: 'game_attack',
+    setPaused: 'game_set_paused',
+    battleAnswer: 'game_battle_answer'
+};
+const MAX_HP = 5;
+const FRAGMENT_SLOTS = 8;
+const Q = (id, text, options, answerIndex)=>({
+        id,
+        text,
+        options,
+        answerIndex
+    });
+const MONSTERS = [
+    {
+        id: 1,
+        name: 'Semak Batu',
+        sheet: 'monster_1_semak_batu_sheet.png',
+        frameSize: 48,
+        scale: 1.25,
+        x: 1000,
+        weight: 200,
+        questions: [
+            Q('m1q1', 'Planet yang paling dekat dengan Matahari adalah...', [
+                'Merkurius',
+                'Venus',
+                'Bumi',
+                'Mars'
+            ], 0)
+        ]
+    },
+    {
+        id: 2,
+        name: 'Penjaga Lumut',
+        sheet: 'monster_2_penjaga_lumut_sheet.png',
+        frameSize: 64,
+        scale: 1.5,
+        x: 1800,
+        weight: 400,
+        questions: [
+            Q('m2q1', 'Hasil dari 12 x 8 adalah...', [
+                '86',
+                '96',
+                '108',
+                '98'
+            ], 1),
+            Q('m2q2', 'Ibu kota negara Jepang adalah...', [
+                'Osaka',
+                'Kyoto',
+                'Nagoya',
+                'Tokyo'
+            ], 3)
+        ]
+    },
+    {
+        id: 3,
+        name: 'Raksasa Batu',
+        sheet: 'monster_3_raksasa_batu_sheet.png',
+        frameSize: 96,
+        scale: 1.75,
+        x: 2550,
+        weight: 800,
+        questions: [
+            Q('m3q1', 'Hewan yang dijuluki "Raja Hutan" adalah...', [
+                'Harimau',
+                'Singa',
+                'Gajah',
+                'Beruang'
+            ], 1),
+            Q('m3q2', 'Proses tumbuhan membuat makanan dengan bantuan cahaya matahari disebut...', [
+                'Respirasi',
+                'Evaporasi',
+                'Fotosintesis',
+                'Transpirasi'
+            ], 2),
+            Q('m3q3', 'Bahasa yang membuat halaman web di browser menjadi interaktif adalah...', [
+                'HTML',
+                'CSS',
+                'SQL',
+                'JavaScript'
+            ], 3)
+        ]
+    }
+];
+const TOTAL_QUESTIONS = MONSTERS.reduce((n, m)=>n + m.questions.length, 0); // 6
+const SCORING = {
+    firstTryBonus: 50,
+    retryBonus: 20,
+    speedBonusMax: 30,
+    speedFastMs: 4000,
+    speedSlowMs: 12000,
+    hpBonusPerHeart: 100,
+    timeBonusMax: 300
+};
+function speedBonus(ms) {
+    if (ms <= SCORING.speedFastMs) return SCORING.speedBonusMax;
+    if (ms >= SCORING.speedSlowMs) return 0;
+    const t = (SCORING.speedSlowMs - ms) / (SCORING.speedSlowMs - SCORING.speedFastMs);
+    return Math.round(SCORING.speedBonusMax * t);
+}
+function calcBreakdown(input) {
+    const hpBonus = input.win ? input.hp * SCORING.hpBonusPerHeart : 0;
+    const timeBonus = input.win ? Math.max(0, SCORING.timeBonusMax - input.elapsed) : 0;
+    const monstersSum = input.monsterPoints.reduce((a, b)=>a + b, 0);
+    return {
+        monsters: input.monsterPoints,
+        questionBonus: input.questionBonus,
+        fragments: input.fragmentPoints,
+        hpBonus,
+        timeBonus,
+        total: monstersSum + input.questionBonus + input.fragmentPoints + hpBonus + timeBonus
+    };
+}
+function shuffleArray(arr) {
+    const a = [
+        ...arr
+    ];
+    for(let i = a.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [
+            a[j],
+            a[i]
+        ];
+    }
+    return a;
+}
+}),
+];
+
+//# sourceMappingURL=_0xfe6gkh275ne._.js.map

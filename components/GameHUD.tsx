@@ -3,52 +3,57 @@
 /**
  * components/GameHUD.tsx
  * React overlay HUD displayed over the Kaboom canvas.
- * Uses memori_pack_v2 UI elements with fallback styling if an image fails to load.
+ * Uses lib/assetPath.ts (useResolvedAsset) and lib/gameData.ts (MAX_HP, FRAGMENT_SLOTS)
+ * with fallback styling if an image fails to load.
  */
 
 import React, { useEffect, useState } from 'react';
 import { MemoryFragment } from '@/contexts/GameContext';
+import { useResolvedAsset } from '@/lib/assetPath';
+import { FRAGMENT_SLOTS, MAX_HP } from '@/lib/gameData';
 
 interface GameHUDProps {
   score: number;
   fragmentsCollected: number;
-  totalFragments: number;
+  totalFragments?: number;
   latestMemory: MemoryFragment | null;
   timeElapsed: number;
   characterEmoji: string;
   characterName: string;
-  /** Darah karakter saat ini (default 5 hati) */
+  /** Darah karakter saat ini (default MAX_HP dari lib/gameData.ts) */
   hp?: number;
-  /** Darah maksimum karakter (default 5 hati) */
+  /** Darah maksimum karakter (default MAX_HP dari lib/gameData.ts) */
   maxHp?: number;
   /** Callback opsional untuk membuka popup pause */
   onPause?: () => void;
 }
 
 function PixelUiImage({
-  src,
+  file,
   alt,
   fallback,
   className = '',
   style,
 }: {
-  src: string;
+  file: string;
   alt: string;
   fallback: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const [failed, setFailed] = useState(false);
+  const resolvedUrl = useResolvedAsset('ui', file);
+  const [imgFailed, setImgFailed] = useState(false);
 
-  if (failed) {
+  // Saat masih mencari aset, tampilkan fallback sementara agar tidak berkedip kosong
+  if (resolvedUrl === undefined || resolvedUrl === null || imgFailed) {
     return <>{fallback}</>;
   }
 
   return (
     <img
-      src={src}
+      src={resolvedUrl}
       alt={alt}
-      onError={() => setFailed(true)}
+      onError={() => setImgFailed(true)}
       draggable={false}
       className={`select-none object-contain [image-rendering:pixelated] ${className}`}
       style={style}
@@ -59,13 +64,13 @@ function PixelUiImage({
 export default function GameHUD({
   score,
   fragmentsCollected,
-  totalFragments,
+  totalFragments = FRAGMENT_SLOTS,
   latestMemory,
   timeElapsed,
   characterEmoji,
   characterName,
-  hp = 5,
-  maxHp = 5,
+  hp = MAX_HP,
+  maxHp = MAX_HP,
   onPause,
 }: GameHUDProps) {
   const [toasts, setToasts] = useState<MemoryFragment[]>([]);
@@ -116,7 +121,7 @@ export default function GameHUD({
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-1.5">
             <PixelUiImage
-              src="/ui/elements/icon_gem.png"
+              file="icon_gem.png"
               alt="Fragmen Memori"
               className="h-4 w-4"
               style={{ width: 16, height: 16 }}
@@ -145,7 +150,7 @@ export default function GameHUD({
         {/* Score */}
         <div className="flex items-center gap-1.5 text-center">
           <PixelUiImage
-            src="/ui/elements/icon_star.png"
+            file="icon_star.png"
             alt="Poin"
             className="h-3.5 w-3.5"
             style={{ width: 14, height: 14 }}
@@ -183,17 +188,17 @@ export default function GameHUD({
             <div className="flex items-center gap-1">
               {Array.from({ length: safeMaxHp }).map((_, idx) => {
                 const heartIndex = idx + 1;
-                const heartSrc =
+                const heartFile =
                   clampedHp >= heartIndex
-                    ? '/ui/elements/heart_full.png'
+                    ? 'heart_full.png'
                     : clampedHp >= heartIndex - 0.5
-                    ? '/ui/elements/heart_half.png'
-                    : '/ui/elements/heart_empty.png';
+                    ? 'heart_half.png'
+                    : 'heart_empty.png';
 
                 return (
                   <PixelUiImage
                     key={idx}
-                    src={heartSrc}
+                    file={heartFile}
                     alt={`Heart ${heartIndex}`}
                     className="h-4 w-4"
                     style={{ width: 16, height: 16 }}
@@ -237,7 +242,7 @@ export default function GameHUD({
             }}
           >
             <PixelUiImage
-              src="/ui/elements/icon_gem.png"
+              file="icon_gem.png"
               alt=""
               className="h-4 w-4 shrink-0"
               style={{ width: 16, height: 16 }}
@@ -298,7 +303,7 @@ function KeyboardHint() {
         whiteSpace: 'nowrap',
       }}
     >
-      WASD / ← → Gerak &nbsp; SPACE Loncat &nbsp; 💎 Sentuh Fragmen
+      WASD / ← → Gerak &nbsp;|&nbsp; SPACE Loncat &nbsp;|&nbsp; Klik Kiri Attack
     </div>
   );
 }

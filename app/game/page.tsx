@@ -1,47 +1,57 @@
 'use client';
 
 /**
- * app/game/page.tsx  —  PAGE 3: Main Gameplay
- * - Memuat game Kaboom.js dengan karakter dari halaman menu.
- * - HUD (poin, serpihan, waktu, HP) memakai aset memori_pack_v2.
- * - Popup Jeda & Kalah memakai gambar popup dari pack (tombol transparan di atas gambar),
- *   dengan fallback panel CSS bila gambar tidak ditemukan.
- * - Menang -> /result (alur lama dipertahankan).
+ * app/game/page.tsx  —  PAGE 3: Main Gameplay (orkestrator)
+ *
+ * Arsitektur:
+ *   lib/gameData.ts        data soal, monster, bobot poin, event window
+ *   lib/gameState.ts       reducer state machine: playing | battle | paused | result
+ *   lib/kaboomGame.ts      dunia Kaboom (fisika, kontrol, monster, serpihan)  <-> React lewat callback & event
+ *   components/QuestionPopup.tsx  soal + kartu (reveal -> tutup -> acak -> pilih)
+ *   components/ResultPopup.tsx    rekap poin berbobot + tombol aksi
+ *
+ * Alur:
+ *   1. Serangan (klik kiri / F / tombol pedang) mengenai monster -> Kaboom membekukan dunia, onBattleStart(idx)
+ *   2. React: phase 'battle' -> QuestionPopup. Jawaban benar -> soal berikutnya (monster sama) atau monster kalah.
+ *      Jawaban salah -> HP-1 (di Kaboom), monster memukul, pemain dikembalikan ke depan monster.
+ *   3. Menang HANYA jika semua monster kalah DAN semua serpihan terambil. HP habis -> kalah.
  */
 
-import React, { useState, useCallback, useEffect, useRef, Suspense } from 'react';
+import React, { useCallback, useEffect, useMemo, useReducer, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { CHARACTERS, Character, MemoryFragment, MEMORY_FRAGMENTS } from '@/contexts/GameContext';
 import GameHUD from '@/components/GameHUD';
 import TouchControls from '@/components/TouchControls';
-import type { GameCallbacks, GameResult } from '@/lib/kaboomGame';
-
-const MAX_HP = 5;
+import QuestionPopup from '@/components/QuestionPopup';
+import ResultPopup from '@/components/ResultPopup';
+import type { ResultData } from '@/components/ResultPopup';
+import type { GameCallbacks } from '@/lib/kaboomGame';
+import { EVT, FRAGMENT_SLOTS, MAX_HP, MONSTERS, TOTAL_QUESTIONS } from '@/lib/gameData';
+import { finalBreakdown, gameReducer, initialState, liveScore, winConditions } from '@/lib/gameState';
 
 // emoji kecil untuk HUD (id lama fox/cat/bunny tetap didukung)
 const CHARACTER_EMOJI: Record<string, string> = {
   kai: '🦖', bunny: '🦖', oyen: '🐱', cat: '🐱', fico: '🐹', fox: '🐹',
 };
 
+const TOTAL_FRAGMENTS = Math.min(MEMORY_FRAGMENTS.length, FRAGMENT_SLOTS);
+
 // KaboomCanvas hanya dirender di client
 const KaboomCanvas = dynamic(() => import('@/components/KaboomCanvas'), {
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full items-center justify-center" style={{ background: '#1a1a2e' }}>
-      <p className="font-pixel" style={{ fontSize: 10, color: '#5db85b' }}>
-        MEMUAT DUNIA MEMORI...
-      </p>
+      <p className="font-pixel" style={{ fontSize: 10, color: '#5db85b' }}>MEMUAT DUNIA MEMORI...</p>
     </div>
   ),
 });
 
-// ── POPUP BERBASIS GAMBAR ─────────────────────────────────────
+// ── POPUP JEDA BERBASIS GAMBAR (fallback CSS bila gambar tidak ada) ──
 function usePopupScale(width: number, max = 3) {
   const [scale, setScale] = useState(2);
   useEffect(() => {
-    const update = () =>
-      setScale(Math.max(1, Math.min(max, Math.floor((window.innerWidth - 24) / width))));
+    const update = () => setScale(Math.max(1, Math.min(max, Math.floor((window.innerWidth - 24) / width))));
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
@@ -49,61 +59,38 @@ function usePopupScale(width: number, max = 3) {
   return scale;
 }
 
-interface PopupHit {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  label: string;
-  onClick: () => void;
-}
-
-/** Menampilkan gambar popup (pixel-crisp) + area klik transparan di posisi tombol yang sudah ter-bake. */
-function ImagePopup({
-  src,
-  width,
-  height,
-  hits,
-  fallback,
-}: {
-  src: string;
-  width: number;
-  height: number;
-  hits: PopupHit[];
-  fallback: React.ReactNode;
-}) {
+function PausePopup({ onResume, onMenu }: { onResume: () => void; onMenu: () => void }) {
   const [failed, setFailed] = useState(false);
-  const scale = usePopupScale(width);
+  const scale = usePopupScale(200);
+  const W = 200;
+  const H = 142;
 
-  if (failed) return <>{fallback}</>;
-
+  if (failed) {
+    return (
+      <div className="pixel-panel p-8 text-center" style={{ maxWidth: 300 }}>
+        <p className="font-pixel mb-6" style={{ fontSize: 14, color: '#FFD700' }}>⏸ JEDA</p>
+        <div className="flex flex-col gap-3">
+          <button onClick={onResume} className="btn-pixel" style={{ fontSize: 9 }}>▶ LANJUTKAN</button>
+          <button onClick={onMenu} className="btn-pixel btn-pixel-red" style={{ fontSize: 9 }}>← KEMBALI KE MENU</button>
+        </div>
+      </div>
+    );
+  }
+  const hit = (x: number, y: number, w: number, h: number, label: string, onClick: () => void) => (
+    <button
+      key={label} type="button" aria-label={label} onClick={onClick}
+      className="absolute cursor-pointer bg-transparent hover:bg-white/10"
+      style={{ left: x * scale, top: y * scale, width: w * scale, height: h * scale, border: 0 }}
+    />
+  );
   return (
-    <div className="relative select-none" style={{ width: width * scale, height: height * scale }}>
+    <div className="relative select-none" style={{ width: W * scale, height: H * scale }}>
       <img
-        src={src}
-        alt=""
-        width={width * scale}
-        height={height * scale}
-        draggable={false}
-        onError={() => setFailed(true)}
-        style={{ imageRendering: 'pixelated', display: 'block' }}
+        src="/ui/popups/popup_pause.png" alt="" width={W * scale} height={H * scale} draggable={false}
+        onError={() => setFailed(true)} style={{ imageRendering: 'pixelated', display: 'block' }}
       />
-      {hits.map((h) => (
-        <button
-          key={h.label}
-          type="button"
-          aria-label={h.label}
-          onClick={h.onClick}
-          className="absolute cursor-pointer bg-transparent transition active:translate-y-0.5 hover:bg-white/10"
-          style={{
-            left: h.x * scale,
-            top: h.y * scale,
-            width: h.w * scale,
-            height: h.h * scale,
-            border: 0,
-          }}
-        />
-      ))}
+      {hit(32, 54, 128, 24, 'Lanjutkan', onResume)}
+      {hit(32, 86, 128, 24, 'Kembali ke Menu', onMenu)}
     </div>
   );
 }
@@ -113,72 +100,71 @@ function GameContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const characterId = searchParams.get('character') ?? 'fox';
-
   const character: Character = CHARACTERS.find((c) => c.id === characterId) ?? CHARACTERS[0];
 
-  // ── STATE ─────────────────────────────────────
-  const [score, setScore] = useState(0);
-  const [collected, setCollected] = useState<MemoryFragment[]>([]);
+  const [state, dispatch] = useReducer(gameReducer, TOTAL_FRAGMENTS, initialState);
   const [latestFrag, setLatestFrag] = useState<MemoryFragment | null>(null);
-  const [timeElapsed, setTimeElapsed] = useState(0);
-  const [hp, setHp] = useState(MAX_HP);
-  const [paused, setPaused] = useState(false);
-  const [gameOver, setGameOver] = useState(false);
-  const [runId, setRunId] = useState(0); // ganti -> KaboomCanvas dipasang ulang (restart)
+  const [battleNo, setBattleNo] = useState(0); // berubah tiap pertarungan -> popup soal di-reset
+  const [runId, setRunId] = useState(0); // berubah -> KaboomCanvas dipasang ulang (restart)
 
-  // ── TIMER (berhenti saat jeda / game over) ────
+  const { phase } = state;
+
+  // ── TIMER (hanya saat 'playing') ──────────────
   useEffect(() => {
-    if (paused || gameOver) return;
-    const id = setInterval(() => setTimeElapsed((t) => t + 1), 1000);
+    if (phase !== 'playing') return;
+    const id = setInterval(() => dispatch({ type: 'TICK' }), 1000);
     return () => clearInterval(id);
-  }, [paused, gameOver, runId]);
+  }, [phase]);
 
-  // ── CALLBACK DARI KABOOM ──────────────────────
-  const onScoreChange = useCallback((s: number) => setScore(s), []);
-  const onMemoryCollect = useCallback((frag: MemoryFragment) => {
-    setCollected((prev) => [...prev, frag]);
-    setLatestFrag(frag);
-  }, []);
-  const onHpChange = useCallback((value: number) => setHp(Math.max(0, value)), []);
-  const onGameOver = useCallback(() => {
-    setGameOver(true);
-    setPaused(false);
-  }, []);
-  const onGameComplete = useCallback(
-    (result: GameResult) => {
-      setGameOver(true);
-      const params = new URLSearchParams({
-        score: result.score.toString(),
-        fragments: result.collected.length.toString(),
-        total: result.total.toString(),
-        time: result.timeElapsed.toString(),
-        character: character.id,
-        ids: result.collected.map((f) => f.id).join(','),
-      });
-      router.push(`/result?${params.toString()}`);
-    },
-    [router, character.id]
+  // ── SYARAT MENANG TERPENUHI -> tunggu animasi lalu tampilkan hasil ──
+  useEffect(() => {
+    if (!state.winPending || phase !== 'playing') return;
+    const t = setTimeout(() => dispatch({ type: 'SHOW_RESULT', status: 'win' }), 1400);
+    return () => clearTimeout(t);
+  }, [state.winPending, phase]);
+
+  // ── PETUNJUK SEMENTARA ────────────────────────
+  useEffect(() => {
+    if (!state.hint) return;
+    const t = setTimeout(() => dispatch({ type: 'CLEAR_HINT' }), 4500);
+    return () => clearTimeout(t);
+  }, [state.hint]);
+
+  // ── CALLBACK DARI KABOOM (stabil) ─────────────
+  const callbacks: GameCallbacks = useMemo(
+    () => ({
+      onMemoryCollect: (frag) => {
+        setLatestFrag(frag);
+        dispatch({ type: 'COLLECT', frag });
+      },
+      onHpChange: (hp) => dispatch({ type: 'HP', hp }),
+      onBattleStart: (idx) => {
+        setBattleNo((n) => n + 1);
+        dispatch({ type: 'BATTLE_START', idx });
+      },
+      onGameOver: () => dispatch({ type: 'SHOW_RESULT', status: 'lose' }),
+    }),
+    []
   );
 
-  const callbacks: GameCallbacks = { onScoreChange, onMemoryCollect, onHpChange, onGameOver, onGameComplete };
+  // ── JAWABAN SOAL ──────────────────────────────
+  const handleAnswered = useCallback(
+    (correct: boolean, ms: number) => {
+      const idx = state.activeMonster;
+      if (idx === null) return;
+      const defeated = correct && state.solved[idx] + 1 >= MONSTERS[idx].questions.length;
+      dispatch({ type: 'ANSWER', correct, ms });
+      // beri tahu Kaboom: lanjutkan dunia + animasi (monster kalah / serangan balasan)
+      window.dispatchEvent(new CustomEvent(EVT.battleAnswer, { detail: { idx, correct, defeated } }));
+    },
+    [state.activeMonster, state.solved]
+  );
 
-  // ── RESTART ───────────────────────────────────
-  const restart = useCallback(() => {
-    setScore(0);
-    setCollected([]);
-    setLatestFrag(null);
-    setTimeElapsed(0);
-    setHp(MAX_HP);
-    setGameOver(false);
-    setPaused(false);
-    setRunId((r) => r + 1);
-  }, []);
-
+  // ── JEDA / RESTART / NAVIGASI ─────────────────
   const togglePause = useCallback(() => {
-    if (!gameOver) setPaused((v) => !v);
-  }, [gameOver]);
+    dispatch({ type: phase === 'paused' ? 'RESUME' : 'PAUSE' });
+  }, [phase]);
 
-  // ── PAUSE KEYBOARD ────────────────────────────
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
@@ -187,89 +173,118 @@ function GameContent() {
     return () => window.removeEventListener('keydown', onKey);
   }, [togglePause]);
 
+  const restart = useCallback(() => {
+    dispatch({ type: 'RESET', totalFragments: TOTAL_FRAGMENTS });
+    setLatestFrag(null);
+    setRunId((r) => r + 1);
+  }, []);
+
+  // ── DATA HASIL ────────────────────────────────
+  const result: ResultData | null = useMemo(() => {
+    if (phase !== 'result' || !state.status) return null;
+    const cond = winConditions(state);
+    return {
+      status: state.status,
+      breakdown: finalBreakdown(state, state.status),
+      monstersDefeated: state.defeated.filter(Boolean).length,
+      totalMonsters: MONSTERS.length,
+      fragments: state.collected.length,
+      totalFragments: TOTAL_FRAGMENTS,
+      hp: state.hp,
+      maxHp: MAX_HP,
+      timeSec: state.elapsed,
+      mistakes: state.mistakes,
+      conditions: cond,
+    };
+  }, [phase, state]);
+
+  // ── SOAL AKTIF ────────────────────────────────
+  const activeIdx = state.activeMonster;
+  const activeMonster = activeIdx !== null ? MONSTERS[activeIdx] : null;
+  const activeQuestion = activeMonster && activeIdx !== null ? activeMonster.questions[state.solved[activeIdx]] : null;
+
+  const monstersDefeated = state.defeated.filter(Boolean).length;
+
   return (
     <div className="relative w-full overflow-hidden" style={{ height: '100svh', background: '#1a1a2e' }}>
       {/* ── GAME CANVAS ── */}
-      <div id="game-canvas-wrapper" className="absolute inset-0" style={{ top: 52 /* tinggi HUD */ }}>
+      <div id="game-canvas-wrapper" className="absolute inset-0" style={{ top: 52 }}>
         <KaboomCanvas
           key={runId}
           character={character}
           callbacks={callbacks}
-          paused={paused}
+          paused={phase === 'paused' || phase === 'result'}
           topOffset={52}
         />
       </div>
 
       {/* ── HUD ── */}
       <GameHUD
-        score={score}
-        fragmentsCollected={collected.length}
-        totalFragments={MEMORY_FRAGMENTS.length}
+        score={liveScore(state)}
+        fragmentsCollected={state.collected.length}
+        totalFragments={TOTAL_FRAGMENTS}
         latestMemory={latestFrag}
-        timeElapsed={timeElapsed}
+        timeElapsed={state.elapsed}
         characterEmoji={CHARACTER_EMOJI[character.id] ?? ''}
         characterName={character.name}
-        hp={hp}
+        hp={state.hp}
         maxHp={MAX_HP}
-        onPause={togglePause}
+        onPause={phase === 'playing' || phase === 'paused' ? togglePause : undefined}
       />
 
+      {/* ── OBJEKTIF ── */}
+      <div className="font-pixel pointer-events-none absolute z-30 flex flex-col gap-1" style={{ top: 58, left: 8, fontSize: 7 }}>
+        <span style={{ background: 'rgba(0,0,0,0.65)', color: '#ffd600', padding: '3px 6px', border: '1px solid #374151' }}>
+          MONSTER {monstersDefeated}/{MONSTERS.length} · SOAL {state.solved.reduce((a, b) => a + b, 0)}/{TOTAL_QUESTIONS}
+        </span>
+        <span style={{ background: 'rgba(0,0,0,0.65)', color: '#87ceeb', padding: '3px 6px', border: '1px solid #374151' }}>
+          SERPIHAN {state.collected.length}/{TOTAL_FRAGMENTS}
+        </span>
+      </div>
+
+      {state.hint && (
+        <div
+          className="font-pixel pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 text-center"
+          style={{ top: 96, fontSize: 8, color: '#fff', background: 'rgba(20,26,46,0.92)', border: '2px solid #ffd600', padding: '6px 10px', maxWidth: '90%', lineHeight: 1.7 }}
+          role="status"
+        >
+          {state.hint}
+        </div>
+      )}
+
+      {/* ── POPUP SOAL ── */}
+      {phase === 'battle' && activeMonster && activeQuestion && activeIdx !== null && (
+        <QuestionPopup
+          key={`${battleNo}-${activeIdx}-${state.solved[activeIdx]}`}
+          monster={activeMonster}
+          question={activeQuestion}
+          questionNo={state.solved[activeIdx] + 1}
+          questionTotal={activeMonster.questions.length}
+          hp={state.hp}
+          maxHp={MAX_HP}
+          onAnswered={handleAnswered}
+        />
+      )}
+
       {/* ── POPUP JEDA ── */}
-      {paused && !gameOver && (
+      {phase === 'paused' && (
         <div className="absolute inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.7)' }}>
-          <ImagePopup
-            src="/ui/popups/popup_pause.png"
-            width={200}
-            height={142}
-            hits={[
-              { x: 32, y: 54, w: 128, h: 24, label: 'Lanjutkan', onClick: () => setPaused(false) },
-              { x: 32, y: 86, w: 128, h: 24, label: 'Kembali ke Menu', onClick: () => router.push('/menu') },
-            ]}
-            fallback={
-              <div className="pixel-panel p-8 text-center" style={{ maxWidth: 300 }}>
-                <p className="font-pixel mb-6" style={{ fontSize: 14, color: '#FFD700' }}>⏸ JEDA</p>
-                <div className="flex flex-col gap-3">
-                  <button onClick={() => setPaused(false)} className="btn-pixel" style={{ fontSize: 9 }}>
-                    ▶ LANJUTKAN
-                  </button>
-                  <button onClick={() => router.push('/menu')} className="btn-pixel btn-pixel-red" style={{ fontSize: 9 }}>
-                    ← KEMBALI KE MENU
-                  </button>
-                </div>
-              </div>
-            }
-          />
+          <PausePopup onResume={() => dispatch({ type: 'RESUME' })} onMenu={() => router.push('/menu')} />
         </div>
       )}
 
-      {/* ── POPUP KALAH (HP habis) ── */}
-      {gameOver && hp <= 0 && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.72)' }}>
-          <ImagePopup
-            src="/ui/popups/popup_kalah.png"
-            width={240}
-            height={162}
-            hits={[
-              { x: 20, y: 120, w: 96, h: 24, label: 'Coba Lagi', onClick: restart },
-              { x: 124, y: 120, w: 96, h: 24, label: 'Menu', onClick: () => router.push('/menu') },
-            ]}
-            fallback={
-              <div className="pixel-panel p-8 text-center" style={{ maxWidth: 300 }}>
-                <p className="font-pixel mb-4" style={{ fontSize: 14, color: '#ff5c7a' }}>HP HABIS!</p>
-                <div className="flex flex-col gap-3">
-                  <button onClick={restart} className="btn-pixel" style={{ fontSize: 9 }}>COBA LAGI</button>
-                  <button onClick={() => router.push('/menu')} className="btn-pixel btn-pixel-red" style={{ fontSize: 9 }}>
-                    MENU
-                  </button>
-                </div>
-              </div>
-            }
-          />
-        </div>
+      {/* ── POPUP HASIL / REKAP POIN ── */}
+      {result && (
+        <ResultPopup
+          data={result}
+          onRestart={restart}
+          onPickCharacter={() => router.push('/menu')}
+          onHome={() => router.push('/')}
+        />
       )}
 
-      {/* ── KONTROL SENTUH ── */}
-      <TouchControls />
+      {/* ── KONTROL SENTUH (nonaktif saat popup) ── */}
+      <TouchControls active={phase === 'playing'} />
     </div>
   );
 }
@@ -279,9 +294,7 @@ export default function GamePage() {
     <Suspense
       fallback={
         <div className="sky-bg flex min-h-screen items-center justify-center">
-          <p className="font-pixel" style={{ fontSize: 12, color: '#FFD700' }}>
-            MEMUAT...
-          </p>
+          <p className="font-pixel" style={{ fontSize: 12, color: '#FFD700' }}>MEMUAT...</p>
         </div>
       }
     >

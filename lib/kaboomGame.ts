@@ -1,48 +1,55 @@
 /**
  * lib/kaboomGame.ts
- * Gameplay Kaboom.js (platformer 2D) memakai aset memori_pack_v2.
+ * Dunia platformer Kaboom.js untuk "Memori & Ingatan".
  *
- * - Lokasi aset dicari otomatis (public/sprites/*, public/tilesets/*, dll) sehingga
- *   struktur folder yang berbeda tetap terbaca. Jika background tidak ditemukan,
- *   dipakai latar cadangan (langit + rumput) dan peringatan tampil di console.
- * - Dunia 2400px (5 layar), kamera mengikuti pemain. Resolusi game tetap 480x360
- *   (sesuai game_bg.png); ukuran tampilan diatur CSS di KaboomCanvas.
- * - Kontrol: A/D atau panah = gerak, SPACE/W/Atas = lompat, F = serang pedang.
- *   Event touch: game_left, game_right, game_stop_h, game_jump, game_attack.
- * - Pause lewat event window "game_set_paused" (detail: boolean).
+ * Tugas Kaboom: fisika, kontrol, obstacle, serpihan memori, 3 monster penjaga (gerbang) dan animasi.
+ * Tugas React (page.tsx): soal, skor berbobot, syarat menang, popup.
+ *
+ * KOMUNIKASI
+ *  Kaboom -> React (callback):  onMemoryCollect, onHpChange, onBattleStart(idx), onGameOver
+ *  React  -> Kaboom (event window, lihat EVT di gameData.ts):
+ *      game_set_paused   {detail:boolean}                      jeda dari menu / popup hasil
+ *      game_battle_answer {detail:{idx,correct,defeated}}      hasil jawaban soal
+ *
+ * KONTROL: A/D / panah = gerak, SPACE/W/Atas = lompat, KLIK KIRI mouse pada kanvas (atau F) = serang.
+ *          Mobile: D-Pad + tombol aksi (event game_*).
+ *
+ * MODE PEMAIN (satu sumber kebenaran, mencegah double-trigger):
+ *   free       -> bebas bergerak / lompat / menyerang
+ *   asking     -> serangan kena monster; dunia DIBEKUKAN (debug.paused) menunggu jawaban
+ *   resolving  -> animasi hasil jawaban (monster kalah / serangan balasan); input dikunci
+ *   over       -> HP habis
  *
  * Dibuat untuk kaboom@3000.x
  */
 import kaboom from 'kaboom';
 import { MEMORY_FRAGMENTS } from '@/contexts/GameContext';
 import type { Character, MemoryFragment } from '@/contexts/GameContext';
-
-export interface GameResult {
-  score: number;
-  collected: MemoryFragment[];
-  total: number;
-  timeElapsed: number;
-}
+import { resolveAsset, BLANK_PNG } from '@/lib/assetPath';
+import { EVT, FRAGMENT_SLOTS, MAX_HP, MONSTERS } from '@/lib/gameData';
 
 export interface GameCallbacks {
-  onScoreChange: (score: number) => void;
   onMemoryCollect: (frag: MemoryFragment) => void;
-  onGameComplete: (result: GameResult) => void;
-  onHpChange?: (hp: number, maxHp: number) => void;
-  onGameOver?: (result: GameResult) => void;
+  onHpChange: (hp: number, maxHp: number) => void;
+  /** serangan mengenai monster ke-idx (0..2) -> tampilkan popup soal */
+  onBattleStart: (monsterIndex: number) => void;
+  /** HP habis (setelah animasi singkat) */
+  onGameOver: () => void;
 }
 
-// ── KONFIGURASI ───────────────────────────────────────────────
+// ── KONFIGURASI DUNIA ─────────────────────────────────────────
 export const GAME_W = 480;
 export const GAME_H = 360;
 const W = GAME_W;
 const H = GAME_H;
-const WORLD_W = 2400;
+const WORLD_W = 2800;
 const GROUND_Y = 296; // garis tanah pada game_bg.png (480x360)
-export const MAX_HP = 5;
+const DEBUG_HITBOX = false; // true -> tampilkan kotak hitbox (atau set window.__MEMORI_DEBUG__ = true)
 
-const ATTACK_COOLDOWN = 0.35;
-const ATTACK_REACH = 60; // jarak serang di depan pemain (px dunia)
+const ATTACK_COOLDOWN = 0.4;
+const ATTACK_ACTIVE = 0.24; // durasi state `attacking`
+const ATTACK_LUNGE = 0.1; // dorongan maju singkat saat menebas
+const ATTACK_REACH_EXTRA = 110; // jangkauan di luar setengah lebar monster
 
 type Stats = { base: string; speed: number; jump: number };
 const KAI: Stats = { base: 'kai_dino', speed: 230, jump: 540 }; // cepat
@@ -50,81 +57,77 @@ const OYEN: Stats = { base: 'oyen_cat', speed: 200, jump: 640 }; // lompat tingg
 const FICO: Stats = { base: 'fico_capybara', speed: 210, jump: 540 }; // seimbang
 const STATS: Record<string, Stats> = { kai: KAI, bunny: KAI, oyen: OYEN, cat: OYEN, fico: FICO, fox: FICO };
 
+// Hitbox pemain (px seni, dikalikan scale 2): lebih kecil dari frame 32x32 agar adil
+const PLAYER_BOX = { w: 20, h: 28 };
+
 const GEM_ANIMS = ['kenangan', 'memori', 'ingatan', 'kisah'];
 
+// Platform satu arah (y = permukaan atas)
 const PLATFORMS = [
-  { x: 480, y: 210, w: 120 },
-  { x: 800, y: 210, w: 120 },
-  { x: 1020, y: 140, w: 140 },
-  { x: 1500, y: 210, w: 140 },
-  { x: 1800, y: 210, w: 120 },
-  { x: 2000, y: 140, w: 140 },
+  { x: 470, y: 210, w: 120 },
+  { x: 1100, y: 210, w: 120 },
+  { x: 1300, y: 140, w: 140 },
+  { x: 1900, y: 210, w: 120 },
 ];
 
-// 8 slot serpihan (pusat gem)
+// 8 serpihan memori (pusat gem). Serpihan terakhir sengaja di belakang Boss.
 const FRAG_SLOTS = [
-  { x: 260, y: GROUND_Y - 34 },
-  { x: 540, y: 210 - 26 },
-  { x: 860, y: 210 - 26 },
-  { x: 1090, y: 140 - 26 },
-  { x: 1400, y: GROUND_Y - 34 },
-  { x: 1570, y: 210 - 26 },
-  { x: 2070, y: 140 - 26 },
-  { x: 2280, y: GROUND_Y - 34 },
+  { x: 230, y: GROUND_Y - 34 },
+  { x: 530, y: 210 - 26 },
+  { x: 840, y: GROUND_Y - 34 },
+  { x: 1160, y: 210 - 26 },
+  { x: 1370, y: 140 - 26 },
+  { x: 1480, y: GROUND_Y - 34 },
+  { x: 1960, y: 210 - 26 },
+  { x: 2700, y: GROUND_Y - 34 },
 ];
 
-// frame: 0 batu, 1 semak berduri, 2 blok akar
-const OBSTACLES = [
-  { x: 400, f: 0 }, { x: 700, f: 1 }, { x: 1250, f: 2 },
-  { x: 1700, f: 0 }, { x: 1960, f: 1 }, { x: 2200, f: 2 },
+/**
+ * Hitbox obstacle dihitung dari dimensi ASLI konten tiap frame di obstacles_sheet.png (px seni):
+ *   batu  : konten 29x29  -> hitbox 23x24 (margin 3 px kiri/kanan, 4 px atas)
+ *   semak : konten 29x23  -> hitbox 23x17 (duri atas tipis tidak dihitung penuh)
+ *   blok  : konten 32x31  -> hitbox 26x27
+ * Frame 32x32, anchor bawah-tengah, scale 1.5.
+ */
+const OBSTACLE_SCALE = 1.5;
+const OBSTACLE_TYPES = {
+  rock: { frame: 0, box: { w: 23, h: 24 } },
+  thorn: { frame: 1, box: { w: 23, h: 17 } },
+  log: { frame: 2, box: { w: 26, h: 27 } },
+} as const;
+// Jumlah dibatasi (5) dengan jarak aman
+const OBSTACLES: Array<{ x: number; t: keyof typeof OBSTACLE_TYPES }> = [
+  { x: 380, t: 'rock' },
+  { x: 700, t: 'thorn' },
+  { x: 1330, t: 'log' },
+  { x: 1580, t: 'thorn' },
+  { x: 2100, t: 'rock' },
 ];
 
-// hp = jumlah pukulan, reward = poin saat dikalahkan
-const ENEMIES = [
-  { kind: 'mon1', size: 48, minX: 930, maxX: 1160, speed: 50, hp: 1, reward: 50 },
-  { kind: 'mon2', size: 64, minX: 1620, maxX: 1900, speed: 40, hp: 2, reward: 100 },
-];
-
-// ── PENCARI ASET ──────────────────────────────────────────────
-const BLANK_PNG =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-
-type AssetKind = 'characters' | 'monsters' | 'obstacles' | 'items' | 'backgrounds';
-
-function candidateDirs(kind: AssetKind): string[] {
-  const dirs = [
-    `/sprites/${kind}`,
-    `/sprites`,
-    `/tilesets/${kind}`,
-    `/tilesets`,
-    `/${kind}`,
-    `/assets/${kind}`,
-    `/assets`,
-    ``,
-  ];
-  if (kind === 'backgrounds') dirs.splice(2, 0, '/tilesets/scenes', '/sprites/scenes', '/scenes');
-  return dirs;
+/** Geometri gerbang monster: dinding tak terlihat di depan monster; pemain berdiri di `standX`. */
+function gate(idx: number) {
+  const m = MONSTERS[idx];
+  const halfW = (m.frameSize * m.scale) / 2;
+  const barrierX = m.x - halfW - 18;
+  return { halfW, barrierX, standX: barrierX - 38 };
 }
 
-async function exists(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, { method: 'HEAD', cache: 'force-cache' });
-    return res.ok && (res.headers.get('content-type') ?? '').startsWith('image');
-  } catch {
-    return false;
-  }
-}
-
-/** Cari file pada beberapa folder umum; kembalikan URL pertama yang ada. */
-async function findAsset(kind: AssetKind, files: string[]): Promise<string | null> {
-  for (const dir of candidateDirs(kind)) {
-    for (const f of files) {
-      const url = `${dir}/${f}`.replace(/\/{2,}/g, '/');
-      if (await exists(url)) return url;
-    }
-  }
-  console.warn(`[Memori] Aset tidak ditemukan: ${files.join(' | ')} (folder dicoba: ${candidateDirs(kind).join(', ')})`);
-  return null;
+/** Peringatan dev bila tata letak terlalu rapat. */
+function validateLayout() {
+  const MIN_OBS_GAP = 180;
+  const MIN_OBS_FRAG = 110;
+  const MIN_OBS_GATE = 160;
+  OBSTACLES.forEach((a, i) => {
+    OBSTACLES.slice(i + 1).forEach((b) => {
+      if (Math.abs(a.x - b.x) < MIN_OBS_GAP) console.warn('[Memori] obstacle terlalu rapat', a.x, b.x);
+    });
+    FRAG_SLOTS.forEach((f) => {
+      if (f.y > GROUND_Y - 60 && Math.abs(a.x - f.x) < MIN_OBS_FRAG) console.warn('[Memori] obstacle dekat serpihan', a.x, f.x);
+    });
+    MONSTERS.forEach((_, mi) => {
+      if (Math.abs(a.x - gate(mi).standX) < MIN_OBS_GATE) console.warn('[Memori] obstacle dekat monster', a.x, mi);
+    });
+  });
 }
 
 // ── INIT ──────────────────────────────────────────────────────
@@ -134,16 +137,17 @@ export async function initKaboomGame(
   cb: GameCallbacks
 ): Promise<() => void> {
   const stats = STATS[character.id] ?? KAI;
-  const frags = MEMORY_FRAGMENTS.slice(0, FRAG_SLOTS.length);
+  const frags = MEMORY_FRAGMENTS.slice(0, Math.min(FRAGMENT_SLOTS, FRAG_SLOTS.length));
+  validateLayout();
 
   // cari semua aset lebih dulu (paralel)
-  const [bgUrl, playerUrl, mon1Url, mon2Url, obstacleUrl, gemUrl] = await Promise.all([
-    findAsset('backgrounds', ['game_bg.png', 'game_bg_480x360.png', 'game_bg_960x720.png']),
-    findAsset('characters', [`${stats.base}_side_sheet.png`]),
-    findAsset('monsters', ['monster_1_semak_batu_sheet.png']),
-    findAsset('monsters', ['monster_2_penjaga_lumut_sheet.png']),
-    findAsset('obstacles', ['obstacles_sheet.png']),
-    findAsset('items', ['serpihan_kenangan_sheet.png']),
+  const [bgUrl, playerUrl, obstacleUrl, gemUrl, fxUrl, ...monUrls] = await Promise.all([
+    resolveAsset('backgrounds', ['game_bg.png', 'game_bg_480x360.png', 'game_bg_960x720.png']),
+    resolveAsset('characters', [`${stats.base}_side_sheet.png`]),
+    resolveAsset('obstacles', ['obstacles_sheet.png']),
+    resolveAsset('items', ['serpihan_kenangan_sheet.png']),
+    resolveAsset('items', ['fx_slash_sheet.png']),
+    ...MONSTERS.map((m) => resolveAsset('monsters', [m.sheet])),
   ]);
 
   const k = kaboom({
@@ -157,6 +161,7 @@ export async function initKaboomGame(
     global: false,
     debug: false,
   });
+  if (DEBUG_HITBOX || (window as any).__MEMORI_DEBUG__) k.debug.inspect = true;
 
   // ── ASET ────────────────────────────────────────────────────
   if (bgUrl) k.loadSprite('bg', bgUrl);
@@ -171,12 +176,11 @@ export async function initKaboomGame(
   });
   const monAnims = {
     idle: { from: 0, to: 1, loop: true, speed: 3 },
-    attack: { from: 2, to: 4, speed: 8 },
+    attack: { from: 2, to: 4, speed: 9 },
     hit: { from: 5, to: 5 },
     dead: { from: 6, to: 8, speed: 6 },
   };
-  k.loadSprite('mon1', mon1Url ?? BLANK_PNG, { sliceX: 9, anims: monAnims });
-  k.loadSprite('mon2', mon2Url ?? BLANK_PNG, { sliceX: 9, anims: monAnims });
+  MONSTERS.forEach((m, i) => k.loadSprite(`mon${m.id}`, monUrls[i] ?? BLANK_PNG, { sliceX: 9, anims: monAnims }));
   k.loadSprite('obstacles', obstacleUrl ?? BLANK_PNG, { sliceX: 3 });
   k.loadSprite('gems', gemUrl ?? BLANK_PNG, {
     sliceX: 16,
@@ -187,41 +191,56 @@ export async function initKaboomGame(
       kisah: { from: 12, to: 15, loop: true, speed: 6 },
     },
   });
+  k.loadSprite('fx', fxUrl ?? BLANK_PNG, { sliceX: 3, anims: { slash: { from: 0, to: 2, speed: 14 } } });
 
-  // ── LISTENER WINDOW (touch + pause) ─────────────────────────
+  // ── LISTENER WINDOW ─────────────────────────────────────────
   let leftUntil = 0;
   let rightUntil = 0;
+  let externalPause = false; // jeda dari React (menu / popup hasil)
   let jumpRequest: (() => void) | null = null;
   let attackRequest: (() => void) | null = null;
+  let answerHandler: ((d: { idx: number; correct: boolean; defeated: boolean }) => void) | null = null;
+
   const onLeft = () => { leftUntil = k.time() + 0.1; };
   const onRight = () => { rightUntil = k.time() + 0.1; };
   const onStopH = () => { leftUntil = 0; rightUntil = 0; };
   const onJump = () => jumpRequest?.();
   const onAttack = () => attackRequest?.();
   const onPause = (e: Event) => {
-    k.debug.paused = Boolean((e as CustomEvent<boolean>).detail);
+    externalPause = Boolean((e as CustomEvent<boolean>).detail);
+    k.debug.paused = externalPause;
   };
-  window.addEventListener('game_left', onLeft);
-  window.addEventListener('game_right', onRight);
-  window.addEventListener('game_stop_h', onStopH);
-  window.addEventListener('game_jump', onJump);
-  window.addEventListener('game_attack', onAttack);
-  window.addEventListener('game_set_paused', onPause);
+  const onAnswer = (e: Event) => answerHandler?.((e as CustomEvent).detail);
+  // klik kiri mouse pada KANVAS = serang (klik pada popup/tombol UI ada di luar kanvas, jadi tidak memicu)
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button === 0) {
+      canvas.focus();
+      attackRequest?.();
+    }
+  };
+  window.addEventListener(EVT.left, onLeft);
+  window.addEventListener(EVT.right, onRight);
+  window.addEventListener(EVT.stopH, onStopH);
+  window.addEventListener(EVT.jump, onJump);
+  window.addEventListener(EVT.attack, onAttack);
+  window.addEventListener(EVT.setPaused, onPause);
+  window.addEventListener(EVT.battleAnswer, onAnswer);
+  canvas.addEventListener('pointerdown', onPointerDown);
 
   // ── SCENE ───────────────────────────────────────────────────
   k.scene('main', () => {
     k.setGravity(1200);
 
+    type Mode = 'free' | 'asking' | 'resolving' | 'over';
+    let mode: Mode = 'free';
     let hp = MAX_HP;
-    let score = 0;
-    const collected: MemoryFragment[] = [];
-    let playTime = 0;
-    let ended = false;
     let facing = 1;
+    let attackUntil = 0;
+    let lungeUntil = 0;
+    let lastAttack = -10;
     let invincibleUntil = 0;
     let knockUntil = 0;
     let knockDir = 0;
-    let lastAttack = -10;
     let prevY = GROUND_Y;
     let rising = false;
     let falling = false;
@@ -232,13 +251,12 @@ export async function initKaboomGame(
         k.add([k.sprite('bg', { width: W, height: H }), k.pos(i * W, 0), k.z(-100)]);
       }
     } else {
-      // cadangan bila game_bg.png tidak ditemukan
       k.add([k.rect(WORLD_W, GROUND_Y), k.pos(0, 0), k.color(110, 198, 255), k.z(-100)]);
       k.add([k.rect(WORLD_W, H - GROUND_Y), k.pos(0, GROUND_Y), k.color(141, 110, 99), k.z(-100)]);
       k.add([k.rect(WORLD_W, 8), k.pos(0, GROUND_Y), k.color(92, 184, 91), k.z(-99)]);
     }
 
-    // tanah & dinding tak terlihat
+    // tanah & dinding dunia
     k.add([k.rect(WORLD_W + 400, 200), k.pos(-200, GROUND_Y), k.area(), k.body({ isStatic: true }), k.opacity(0), 'ground']);
     k.add([k.rect(40, 1000), k.pos(-40, -500), k.area(), k.body({ isStatic: true }), k.opacity(0)]);
     k.add([k.rect(40, 1000), k.pos(WORLD_W, -500), k.area(), k.body({ isStatic: true }), k.opacity(0)]);
@@ -252,139 +270,134 @@ export async function initKaboomGame(
       k.add([k.rect(p.w, 5), k.pos(p.x, p.y), k.color(140, 240, 96), k.z(1)]);
     });
 
-    // rintangan
+    // obstacle (non-solid; hitbox sesuai dimensi aktual per varian)
     OBSTACLES.forEach((o) => {
-      k.add([k.sprite('obstacles', { frame: o.f }), k.pos(o.x, GROUND_Y + 1), k.anchor('bot'), k.scale(1.5), k.area(), 'obstacle']);
+      const t = OBSTACLE_TYPES[o.t];
+      k.add([
+        k.sprite('obstacles', { frame: t.frame }),
+        k.pos(o.x, GROUND_Y + 1), k.anchor('bot'), k.scale(OBSTACLE_SCALE),
+        k.area({ shape: new k.Rect(k.vec2(0), t.box.w, t.box.h) }),
+        k.z(3), 'obstacle',
+      ]);
     });
 
-    // serpihan kenangan
+    // serpihan memori
     frags.forEach((frag, i) => {
       const s = FRAG_SLOTS[i];
       const g: any = k.add([
         k.sprite('gems', { anim: GEM_ANIMS[i % 4] }),
-        k.pos(s.x, s.y), k.anchor('center'), k.scale(2), k.area(), k.z(5),
+        k.pos(s.x, s.y), k.anchor('center'), k.scale(2),
+        k.area({ shape: new k.Rect(k.vec2(0), 12, 12) }), k.z(5),
         'fragment', { frag, baseY: s.y, phase: i },
       ]);
       g.onUpdate(() => { g.pos.y = g.baseY + Math.sin(k.time() * 3 + g.phase) * 4; });
     });
 
-    // monster patroli
-    ENEMIES.forEach((m) => {
+    // monster penjaga + gerbang tak terlihat
+    const monsterObjs: any[] = [];
+    const gateObjs: any[] = [];
+    MONSTERS.forEach((m, idx) => {
+      const g = gate(idx);
       const e: any = k.add([
-        k.sprite(m.kind, { anim: 'idle' }),
-        k.pos((m.minX + m.maxX) / 2, GROUND_Y + 1), k.anchor('bot'), k.area(), k.z(4),
-        'enemy', { dir: -1, minX: m.minX, maxX: m.maxX, speed: m.speed, dead: false, hitH: m.size, hp: m.hp, reward: m.reward },
+        k.sprite(`mon${m.id}`, { anim: 'idle' }),
+        k.pos(m.x, GROUND_Y + 1), k.anchor('bot'), k.scale(m.scale), k.z(4),
+        'monster', { idx, homeX: m.x, defeated: false },
       ]);
-      e.onUpdate(() => {
-        if (e.dead || ended) return;
-        e.pos.x += e.dir * e.speed * k.dt();
-        if (e.pos.x < e.minX) e.dir = 1;
-        if (e.pos.x > e.maxX) e.dir = -1;
-        e.flipX = e.dir > 0; // sprite monster menghadap kiri
-      });
+      monsterObjs.push(e);
+      const barrier = k.add([k.rect(10, 1000), k.pos(g.barrierX, -700), k.area(), k.body({ isStatic: true }), k.opacity(0), 'gate']);
+      gateObjs.push(barrier);
     });
 
     // pemain
     const player: any = k.add([
       k.sprite('player', { anim: 'idle' }),
-      k.pos(80, GROUND_Y), k.anchor('bot'), k.scale(2), k.area(),
+      k.pos(80, GROUND_Y), k.anchor('bot'), k.scale(2),
+      k.area({ shape: new k.Rect(k.vec2(0), PLAYER_BOX.w, PLAYER_BOX.h) }),
       k.body({ jumpForce: stats.jump }), k.opacity(1), k.z(10), 'player',
     ]);
     prevY = player.pos.y;
 
     // ── HELPER ────────────────────────────────────────────────
-    const result = (): GameResult => ({
-      score, collected: [...collected], total: frags.length, timeElapsed: Math.round(playTime),
-    });
+    const canAct = () => mode === 'free' && !externalPause && !k.debug.paused;
 
-    const finish = (win: boolean) => {
-      if (ended) return;
-      ended = true;
-      player.opacity = 1;
-      if (win) {
-        player.play('idle');
-        player.jump(420);
-        k.wait(1.1, () => cb.onGameComplete(result()));
-      } else {
-        k.wait(0.6, () => cb.onGameOver?.(result()));
-      }
+    const floatText = (txt: string, x: number, y: number, col: [number, number, number], size = 12) => {
+      k.add([k.text(txt, { size }), k.pos(x, y), k.anchor('center'), k.color(...col), k.z(50), k.lifespan(0.9, { fade: 0.3 }), k.move(k.UP, 40)]);
     };
 
-    const floatText = (txt: string, x: number, y: number, col: [number, number, number]) => {
-      k.add([k.text(txt, { size: 12 }), k.pos(x, y), k.anchor('center'), k.color(...col), k.z(50), k.lifespan(0.8, { fade: 0.3 }), k.move(k.UP, 40)]);
-    };
-
-    const hurt = (fromX: number) => {
-      if (ended || k.time() < invincibleUntil) return;
-      hp -= 1;
-      cb.onHpChange?.(hp, MAX_HP);
-      invincibleUntil = k.time() + 1.4;
-      knockDir = player.pos.x < fromX ? -1 : 1;
-      knockUntil = k.time() + 0.22;
-      if (player.isGrounded()) player.jump(320);
+    const loseHp = () => {
+      hp = Math.max(0, hp - 1);
+      cb.onHpChange(hp, MAX_HP);
       k.shake(5);
-      if (hp <= 0) finish(false);
-    };
-
-    const damageEnemy = (e: any, dmg: number, push: number) => {
-      if (e.dead) return;
-      e.hp -= dmg;
-      e.play('hit');
-      if (e.hp > 0) {
-        e.pos.x += push * 14;
-        k.wait(0.25, () => { if (e.exists() && !e.dead) e.play('idle'); });
-        return;
+      if (hp <= 0) {
+        mode = 'over';
+        k.wait(0.7, () => cb.onGameOver());
+        return true;
       }
-      e.dead = true;
-      k.wait(0.2, () => { if (e.exists()) e.play('dead'); });
-      k.wait(0.9, () => { if (e.exists()) k.destroy(e); });
-      score += e.reward;
-      cb.onScoreChange(score);
-      floatText(`+${e.reward}`, e.pos.x, e.pos.y - e.hitH, [255, 255, 255]);
+      return false;
     };
 
-    // ── AKSI: LOMPAT & SERANG ─────────────────────────────────
+    // ── AKSI ──────────────────────────────────────────────────
     const tryJump = () => {
-      if (ended) return;
+      if (!canAct()) return;
       if (player.isGrounded()) player.jump();
     };
     jumpRequest = tryJump;
     ['space', 'up', 'w'].forEach((key) => k.onKeyPress(key as any, tryJump));
 
-    const tryAttack = () => {
-      if (ended) return;
-      const now = k.time();
-      if (now < lastAttack + ATTACK_COOLDOWN) return;
-      lastAttack = now;
-
-      const px = player.pos.x;
-      const py = player.pos.y;
-
-      // efek tebasan pedang (3 garis)
-      for (let i = 0; i < 3; i++) {
-        k.add([
-          k.rect(26, 4),
-          k.pos(px + facing * (34 + i * 4), py - 26 + (i - 1) * 14),
-          k.rotate(facing * (-35 + i * 35)),
-          k.anchor('center'),
-          k.color(255, 255, 255),
-          k.opacity(0.95),
-          k.z(20),
-          k.lifespan(0.18, { fade: 0.12 }),
+    const spawnSlash = () => {
+      const f = facing;
+      if (fxUrl) {
+        const fx: any = k.add([
+          k.sprite('fx', { anim: 'slash' }), k.pos(player.pos.x + f * 36, player.pos.y - 30),
+          k.anchor('center'), k.scale(1.7), k.z(20), k.opacity(1), k.lifespan(0.24, { fade: 0.08 }),
         ]);
-      }
-
-      // kena monster di depan?
-      k.get('enemy').forEach((e: any) => {
-        if (e.dead) return;
-        const dx = (e.pos.x - px) * facing; // positif = di depan pemain
-        if (dx > -10 && dx < ATTACK_REACH + e.hitH * 0.5 && Math.abs(e.pos.y - py) < 50) {
-          damageEnemy(e, 1, facing);
+        fx.flipX = f < 0;
+        fx.onUpdate(() => { fx.pos.x = player.pos.x + f * 36; fx.pos.y = player.pos.y - 30; });
+      } else {
+        for (let i = 0; i < 3; i++) {
+          k.add([k.rect(26, 4), k.pos(player.pos.x + f * (34 + i * 4), player.pos.y - 26 + (i - 1) * 14),
+            k.rotate(f * (-35 + i * 35)), k.anchor('center'), k.color(255, 255, 255), k.opacity(0.95), k.z(20),
+            k.lifespan(0.18, { fade: 0.12 })]);
         }
+      }
+    };
+
+    const startBattle = (idx: number) => {
+      mode = 'asking';
+      leftUntil = 0;
+      rightUntil = 0;
+      const m = monsterObjs[idx];
+      m.play('hit');
+      k.shake(3);
+      // beri waktu tebasan terlihat sebelum dunia dibekukan
+      k.wait(0.16, () => {
+        cb.onBattleStart(idx);
+        k.debug.paused = true;
       });
     };
+
+    const tryAttack = () => {
+      if (!canAct()) return;
+      const now = k.time();
+      if (now < lastAttack + ATTACK_COOLDOWN || now < attackUntil) return;
+      lastAttack = now;
+      attackUntil = now + ATTACK_ACTIVE;
+      lungeUntil = now + ATTACK_LUNGE;
+      spawnSlash();
+
+      // monster di depan dalam jangkauan?
+      for (const m of monsterObjs) {
+        if (m.defeated) continue;
+        const dx = (m.pos.x - player.pos.x) * facing; // positif = di depan pemain
+        const halfW = (MONSTERS[m.idx].frameSize * MONSTERS[m.idx].scale) / 2;
+        if (dx > 0 && dx < halfW + ATTACK_REACH_EXTRA && Math.abs(m.pos.y - player.pos.y) < 60) {
+          startBattle(m.idx);
+          break;
+        }
+      }
+    };
     attackRequest = tryAttack;
-    k.onKeyPress('f' as any, tryAttack);
+    k.onKeyPress('f' as any, tryAttack); // alias keyboard
 
     // platform satu arah
     if (typeof player.onBeforePhysicsResolve === 'function') {
@@ -399,30 +412,74 @@ export async function initKaboomGame(
 
     // ── TABRAKAN ──────────────────────────────────────────────
     player.onCollide('fragment', (g: any) => {
-      if (g.taken || ended) return;
+      if (g.taken || mode === 'over') return;
       g.taken = true;
       k.destroy(g);
-      const pts = g.frag.points ?? 100;
-      score += pts;
-      collected.push(g.frag);
-      cb.onScoreChange(score);
       cb.onMemoryCollect(g.frag);
-      floatText(`+${pts}`, g.pos.x, g.pos.y - 14, [255, 214, 0]);
-      if (collected.length >= frags.length) finish(true);
+      floatText(`+${g.frag.points ?? 100}`, g.pos.x, g.pos.y - 14, [255, 214, 0]);
     });
 
-    player.onCollide('obstacle', (o: any) => hurt(o.pos.x));
+    // obstacle: HP -1 + knockback singkat + frame kebal; obstacle non-solid sehingga pemain tidak tersangkut
+    player.onCollide('obstacle', (o: any) => {
+      const now = k.time();
+      if (mode !== 'free' || now < invincibleUntil) return;
+      invincibleUntil = now + 1.2;
+      knockDir = player.pos.x < o.pos.x ? -1 : 1;
+      knockUntil = now + 0.2;
+      if (player.isGrounded()) player.jump(280);
+      loseHp();
+    });
 
-    player.onCollide('enemy', (e: any) => {
-      if (e.dead || ended) return;
-      const stomp = falling && player.pos.y <= e.pos.y - e.hitH * 0.5;
-      if (stomp) {
-        damageEnemy(e, 1, 0);
-        player.jump(380);
-      } else {
-        hurt(e.pos.x);
+    // ── HASIL JAWABAN DARI REACT ──────────────────────────────
+    answerHandler = ({ idx, correct, defeated }) => {
+      if (mode !== 'asking') return;
+      const m = monsterObjs[idx];
+      const g = gate(idx);
+
+      // benar tapi masih ada soal berikutnya: tetap beku, hanya tandai kena
+      if (correct && !defeated) {
+        m.play('hit');
+        return;
       }
-    });
+
+      k.debug.paused = externalPause; // lanjutkan dunia (kecuali sedang dijeda dari menu)
+      mode = 'resolving';
+
+      if (correct && defeated) {
+        m.defeated = true;
+        m.play('hit');
+        k.shake(7);
+        floatText('MONSTER KALAH!', m.pos.x, m.pos.y - MONSTERS[idx].frameSize * MONSTERS[idx].scale - 6, [255, 255, 255], 12);
+        k.wait(0.25, () => m.exists() && m.play('dead'));
+        k.wait(1.1, () => {
+          if (m.exists()) k.destroy(m);
+          if (gateObjs[idx]?.exists()) k.destroy(gateObjs[idx]); // jalan terbuka
+        });
+        k.wait(0.5, () => { if (mode === 'resolving') mode = 'free'; });
+        return;
+      }
+
+      // SALAH: monster memukul, HP -1, lalu pemain dikembalikan ke depan monster
+      m.play('attack');
+      m.pos.x = m.homeX - 22; // maju sejenak
+      k.wait(0.3, () => {
+        knockDir = -1;
+        knockUntil = k.time() + 0.3;
+        invincibleUntil = k.time() + 1.2;
+        const dead = loseHp();
+        if (dead) return;
+      });
+      k.wait(0.95, () => {
+        if (mode === 'over') return;
+        m.pos.x = m.homeX;
+        m.play('idle');
+        player.pos.x = g.standX; // posisi awal di depan monster
+        player.pos.y = GROUND_Y;
+        facing = 1;
+        invincibleUntil = k.time() + 0.8;
+        mode = 'free';
+      });
+    };
 
     // ── LOOP UTAMA ────────────────────────────────────────────
     k.onUpdate(() => {
@@ -432,38 +489,52 @@ export async function initKaboomGame(
       prevY = player.pos.y;
 
       k.camPos(Math.min(Math.max(player.pos.x, W / 2), WORLD_W - W / 2), H / 2);
-      if (ended) return;
-      playTime += k.dt();
+      if (mode === 'over') {
+        player.opacity = 1;
+        return;
+      }
+
+      const free = mode === 'free';
+      const attacking = now < attackUntil;
+      const knocked = now < knockUntil;
 
       let dir = 0;
-      if (k.isKeyDown('left') || k.isKeyDown('a') || now < leftUntil) dir -= 1;
-      if (k.isKeyDown('right') || k.isKeyDown('d') || now < rightUntil) dir += 1;
+      if (free) {
+        if (k.isKeyDown('left') || k.isKeyDown('a') || now < leftUntil) dir -= 1;
+        if (k.isKeyDown('right') || k.isKeyDown('d') || now < rightUntil) dir += 1;
+      }
 
-      const knocked = now < knockUntil;
-      player.move(knocked ? knockDir * 170 : dir * stats.speed, 0);
-      if (dir !== 0 && !knocked) facing = dir;
+      // gerak: knockback > serang (lunge + melambat) > gerak biasa
+      let vx = dir * stats.speed;
+      if (attacking) vx = dir * stats.speed * 0.35 + (now < lungeUntil ? facing * 90 : 0);
+      if (knocked) vx = knockDir * 170;
+      player.move(vx, 0);
+
+      if (dir !== 0 && !knocked && !attacking) facing = dir;
       player.flipX = facing < 0;
 
       const grounded = player.isGrounded();
-      const want = !grounded ? (falling ? 'jumpFall' : 'jumpUp') : dir !== 0 ? 'walk' : 'idle';
+      const want = !grounded ? (falling ? 'jumpFall' : 'jumpUp') : dir !== 0 && !attacking ? 'walk' : 'idle';
       if (player.curAnim() !== want) player.play(want);
 
       player.opacity = now < invincibleUntil ? (Math.floor(now * 14) % 2 ? 0.35 : 1) : 1;
     });
 
-    cb.onHpChange?.(hp, MAX_HP);
+    cb.onHpChange(hp, MAX_HP);
   });
 
   k.go('main');
 
   // ── CLEANUP ─────────────────────────────────────────────────
   return () => {
-    window.removeEventListener('game_left', onLeft);
-    window.removeEventListener('game_right', onRight);
-    window.removeEventListener('game_stop_h', onStopH);
-    window.removeEventListener('game_jump', onJump);
-    window.removeEventListener('game_attack', onAttack);
-    window.removeEventListener('game_set_paused', onPause);
+    window.removeEventListener(EVT.left, onLeft);
+    window.removeEventListener(EVT.right, onRight);
+    window.removeEventListener(EVT.stopH, onStopH);
+    window.removeEventListener(EVT.jump, onJump);
+    window.removeEventListener(EVT.attack, onAttack);
+    window.removeEventListener(EVT.setPaused, onPause);
+    window.removeEventListener(EVT.battleAnswer, onAnswer);
+    canvas.removeEventListener('pointerdown', onPointerDown);
     try {
       (k as any).quit?.();
     } catch {
