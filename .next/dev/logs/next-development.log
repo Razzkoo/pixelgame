@@ -1,16 +1,19 @@
-{"timestamp":"00:00:06.289","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:09.818","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:00:15.345","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat serpihan 1580 1480"}
-{"timestamp":"00:00:15.394","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat serpihan\\u001b[39m\" 1580 1480 \"\\u001b[2m(lib/kaboomGame.ts:125:78)\\u001b[22m\""}
-{"timestamp":"00:00:15.395","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat monster 1580 1"}
-{"timestamp":"00:00:15.399","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat monster\\u001b[39m\" 1580 1 \"\\u001b[2m(lib/kaboomGame.ts:128:67)\\u001b[22m\""}
-{"timestamp":"00:00:16.821","source":"Browser","level":"WARN","message":"[Memori] Aset tidak ditemukan: fx_slash_sheet.png (dicoba: /sprites/items, /sprites, /tilesets/items, /tilesets, /items, /assets/items, /assets, )"}
-{"timestamp":"00:00:16.832","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] Aset tidak ditemukan: fx_slash_sheet.png (dicoba: /sprites/items, /sprites, /tilesets/items, /tilesets, /items, /assets/items, /assets, )\\u001b[39m\" \"\\u001b[2m(lib/assetPath.ts:47:13)\\u001b[22m\""}
-{"timestamp":"00:01:51.268","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat serpihan 1580 1480"}
-{"timestamp":"00:01:51.269","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat serpihan\\u001b[39m\" 1580 1480 \"\\u001b[2m(lib/kaboomGame.ts:125:78)\\u001b[22m\""}
-{"timestamp":"00:01:51.270","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat monster 1580 1"}
-{"timestamp":"00:01:51.270","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat monster\\u001b[39m\" 1580 1 \"\\u001b[2m(lib/kaboomGame.ts:128:67)\\u001b[22m\""}
-{"timestamp":"00:04:29.318","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat serpihan 1580 1480"}
-{"timestamp":"00:04:29.319","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat serpihan\\u001b[39m\" 1580 1480 \"\\u001b[2m(lib/kaboomGame.ts:125:78)\\u001b[22m\""}
-{"timestamp":"00:04:29.320","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat monster 1580 1"}
-{"timestamp":"00:04:29.321","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat monster\\u001b[39m\" 1580 1 \"\\u001b[2m(lib/kaboomGame.ts:128:67)\\u001b[22m\""}
+{"timestamp":"00:00:06.137","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:22.924","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:29.255","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat serpihan 1580 1480"}
+{"timestamp":"00:00:29.295","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat serpihan\\u001b[39m\" 1580 1480 \"\\u001b[2m(lib/kaboomGame.ts:125:78)\\u001b[22m\""}
+{"timestamp":"00:00:29.295","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat monster 1580 1"}
+{"timestamp":"00:00:29.300","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat monster\\u001b[39m\" 1580 1 \"\\u001b[2m(lib/kaboomGame.ts:128:67)\\u001b[22m\""}
+{"timestamp":"00:00:30.526","source":"Browser","level":"WARN","message":"[Memori] Aset tidak ditemukan: fx_slash_sheet.png (dicoba: /sprites/items, /sprites, /tilesets/items, /tilesets, /items, /assets/items, /assets, )"}
+{"timestamp":"00:00:30.535","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] Aset tidak ditemukan: fx_slash_sheet.png (dicoba: /sprites/items, /sprites, /tilesets/items, /tilesets, /items, /assets/items, /assets, )\\u001b[39m\" \"\\u001b[2m(lib/assetPath.ts:47:13)\\u001b[22m\""}
+{"timestamp":"00:13:43.326","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:14:16.963","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat serpihan 1580 1480"}
+{"timestamp":"00:14:16.964","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat serpihan\\u001b[39m\" 1580 1480 \"\\u001b[2m(lib/kaboomGame.ts:125:78)\\u001b[22m\""}
+{"timestamp":"00:14:16.964","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat monster 1580 1"}
+{"timestamp":"00:14:16.965","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat monster\\u001b[39m\" 1580 1 \"\\u001b[2m(lib/kaboomGame.ts:128:67)\\u001b[22m\""}
+{"timestamp":"00:14:18.183","source":"Browser","level":"WARN","message":"[Memori] Aset tidak ditemukan: fx_slash_sheet.png (dicoba: /sprites/items, /sprites, /tilesets/items, /tilesets, /items, /assets/items, /assets, )"}
+{"timestamp":"00:14:18.184","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] Aset tidak ditemukan: fx_slash_sheet.png (dicoba: /sprites/items, /sprites, /tilesets/items, /tilesets, /items, /assets/items, /assets, )\\u001b[39m\" \"\\u001b[2m(lib/assetPath.ts:47:13)\\u001b[22m\""}
+{"timestamp":"00:16:29.865","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat serpihan 1580 1480"}
+{"timestamp":"00:16:29.865","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat serpihan\\u001b[39m\" 1580 1480 \"\\u001b[2m(lib/kaboomGame.ts:125:78)\\u001b[22m\""}
+{"timestamp":"00:16:29.866","source":"Browser","level":"WARN","message":"[Memori] obstacle dekat monster 1580 1"}
+{"timestamp":"00:16:29.866","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[Memori] obstacle dekat monster\\u001b[39m\" 1580 1 \"\\u001b[2m(lib/kaboomGame.ts:128:67)\\u001b[22m\""}
