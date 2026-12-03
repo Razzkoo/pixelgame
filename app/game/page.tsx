@@ -17,23 +17,25 @@
  *   3. Menang HANYA jika semua monster kalah DAN semua serpihan terambil. HP habis -> kalah.
  */
 
-import React, { useCallback, useEffect, useMemo, useReducer, useState, Suspense } from 'react';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { CHARACTERS, Character, MemoryFragment, MEMORY_FRAGMENTS } from '@/contexts/GameContext';
 import GameHUD from '@/components/GameHUD';
 import TouchControls from '@/components/TouchControls';
+import SunnyLandBackground from '@/components/SunnyLandBackground';
 import QuestionPopup from '@/components/QuestionPopup';
 import ResultPopup from '@/components/ResultPopup';
 import type { ResultData } from '@/components/ResultPopup';
 import type { GameCallbacks } from '@/lib/kaboomGame';
-import { EVT, FRAGMENT_SLOTS, MAX_HP, MONSTERS, TOTAL_QUESTIONS } from '@/lib/gameData';
+import { EVT, FRAGMENT_SLOTS, GAME_H, MAX_HP, MIN_VIEW_W, MONSTERS, TOTAL_QUESTIONS, touchBtnSize } from '@/lib/gameData';
 import { finalBreakdown, gameReducer, initialState, liveScore, winConditions } from '@/lib/gameState';
 
-// emoji kecil untuk HUD (id lama fox/cat/bunny tetap didukung)
-const CHARACTER_EMOJI: Record<string, string> = {
-  kai: '🦖', bunny: '🦖', oyen: '🐱', cat: '🐱', fico: '🐹', fox: '🐹',
-};
+/** tinggi bar HUD (px): ringkas di ponsel, lebih tinggi di desktop */
+const HUD_HEIGHT_DESKTOP = 52;
+const HUD_HEIGHT_COMPACT = 44;
+/** lebar layar (px) di bawah ini memakai HUD ringkas & chip objektif kecil */
+const COMPACT_BREAKPOINT = 640;
 
 const TOTAL_FRAGMENTS = Math.min(MEMORY_FRAGMENTS.length, FRAGMENT_SLOTS);
 
@@ -41,8 +43,8 @@ const TOTAL_FRAGMENTS = Math.min(MEMORY_FRAGMENTS.length, FRAGMENT_SLOTS);
 const KaboomCanvas = dynamic(() => import('@/components/KaboomCanvas'), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full w-full items-center justify-center" style={{ background: '#1a1a2e' }}>
-      <p className="font-pixel" style={{ fontSize: 10, color: '#5db85b' }}>MEMUAT DUNIA MEMORI...</p>
+    <div className="flex h-full w-full items-center justify-center">
+      <p className="font-pixel" style={{ fontSize: 10, color: '#fff', textShadow: '1px 1px 0 #000' }}>MEMUAT DUNIA MEMORI...</p>
     </div>
   ),
 });
@@ -108,6 +110,41 @@ function GameContent() {
   const [runId, setRunId] = useState(0); // berubah -> KaboomCanvas dipasang ulang (restart)
 
   const { phase } = state;
+
+  // ── UKURAN LAYAR & AREA GAME (responsif) ──────
+  const [vw, setVw] = useState(1280);
+  useEffect(() => {
+    const on = () => setVw(window.innerWidth);
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  const compact = vw < COMPACT_BREAKPOINT;
+  const hudH = compact ? HUD_HEIGHT_COMPACT : HUD_HEIGHT_DESKTOP;
+
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    const measure = () => setArea({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // ── TATA LETAK STAGE ──────────────────────────
+  // Layar sentuh (ponsel) portrait: panel kontrol di dasar; stage (4:3) menempel di atas panel dan SELEBAR layar
+  // (skala = lebar area / MIN_VIEW_W, jadi satu ruang penuh terlihat tanpa menyusut); sisa tinggi di atas = langit.
+  // Landscape / desktop: stage mengisi seluruh area (kontrol sentuh melayang di atas kanvas).
+  const showTouch = vw < 768;
+  const portrait = area.h > area.w;
+  const controlsH = showTouch && portrait ? touchBtnSize(vw) * 2 + 32 : 0;
+  const availH = Math.max(0, area.h - controlsH);
+  const stageScale = area.h > 0 && area.w > 0 ? Math.min(area.w / MIN_VIEW_W, availH / GAME_H) : 1;
+  const stageH = availH > 0 ? Math.min(availH, Math.round(GAME_H * stageScale)) : 0;
+  const stageTop = availH - stageH; // langit di atas stage (portrait)
 
   // ── TIMER (hanya saat 'playing') ──────────────
   useEffect(() => {
@@ -207,15 +244,42 @@ function GameContent() {
 
   return (
     <div className="relative w-full overflow-hidden" style={{ height: '100svh', background: '#1a1a2e' }}>
-      {/* ── GAME CANVAS ── */}
-      <div id="game-canvas-wrapper" className="absolute inset-0" style={{ top: 52 }}>
-        <KaboomCanvas
-          key={runId}
-          character={character}
-          callbacks={callbacks}
-          paused={phase === 'paused' || phase === 'result'}
-          topOffset={52}
-        />
+      {/* ── AREA GAME ── */}
+      <div ref={areaRef} id="game-canvas-wrapper" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: hudH, overflow: 'hidden' }}>
+        {/* latar STATIS (tidak ikut bergerak saat karakter berjalan): langit + awan/burung bergerak sendiri.
+            Gambar latar menempel di dasar stage; ruang di atasnya (portrait) diisi warna langit. */}
+        {stageH > 0 && (
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: availH, overflow: 'hidden', zIndex: 0 }}>
+            <SunnyLandBackground variant="game" fit="tile" tileHeight={stageH} animateAtmosphere />
+          </div>
+        )}
+
+        {/* panel kontrol (portrait ponsel): tanah yang menyambung dengan stage */}
+        {controlsH > 0 && (
+          <div
+            style={{
+              position: 'absolute', left: 0, right: 0, top: availH, bottom: 0,
+              background: 'linear-gradient(#6d4c3d 0%, #5a4033 45%, #3f2d24 100%)',
+              borderTop: '3px solid #3d8b37',
+              zIndex: 0,
+            }}
+          />
+        )}
+
+        {/* kanvas Kaboom transparan, menempel di dasar area di atas panel */}
+        {stageH > 0 && (
+          <div style={{ position: 'absolute', left: 0, right: 0, top: stageTop, height: stageH, zIndex: 1 }}>
+            <KaboomCanvas
+              key={runId}
+              character={character}
+              callbacks={callbacks}
+              paused={phase === 'paused' || phase === 'result'}
+            />
+          </div>
+        )}
+
+        {/* kontrol sentuh: di dasar area (di panel bawah saat portrait, melayang di atas kanvas saat landscape) */}
+        <TouchControls active={phase === 'playing'} />
       </div>
 
       {/* ── HUD ── */}
@@ -225,15 +289,17 @@ function GameContent() {
         totalFragments={TOTAL_FRAGMENTS}
         latestMemory={latestFrag}
         timeElapsed={state.elapsed}
-        characterEmoji={CHARACTER_EMOJI[character.id] ?? ''}
+        characterEmoji=""
         characterName={character.name}
         hp={state.hp}
         maxHp={MAX_HP}
         onPause={phase === 'playing' || phase === 'paused' ? togglePause : undefined}
+        compact={compact}
+        height={hudH}
       />
 
       {/* ── OBJEKTIF ── */}
-      <div className="font-pixel pointer-events-none absolute z-30 flex flex-col gap-1" style={{ top: 58, left: 8, fontSize: 7 }}>
+      <div className="font-pixel pointer-events-none absolute z-30 flex flex-col gap-1" style={{ top: hudH + 6, left: 6, fontSize: compact ? 6 : 7 }}>
         <span style={{ background: 'rgba(0,0,0,0.65)', color: '#ffd600', padding: '3px 6px', border: '1px solid #374151' }}>
           MONSTER {monstersDefeated}/{MONSTERS.length} · SOAL {state.solved.reduce((a, b) => a + b, 0)}/{TOTAL_QUESTIONS}
         </span>
@@ -245,7 +311,7 @@ function GameContent() {
       {state.hint && (
         <div
           className="font-pixel pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 text-center"
-          style={{ top: 96, fontSize: 8, color: '#fff', background: 'rgba(20,26,46,0.92)', border: '2px solid #ffd600', padding: '6px 10px', maxWidth: '90%', lineHeight: 1.7 }}
+          style={{ top: hudH + (compact ? 48 : 52), fontSize: compact ? 7 : 8, color: '#fff', background: 'rgba(20,26,46,0.92)', border: '2px solid #ffd600', padding: '6px 10px', maxWidth: '90%', lineHeight: 1.7 }}
           role="status"
         >
           {state.hint}
@@ -283,8 +349,6 @@ function GameContent() {
         />
       )}
 
-      {/* ── KONTROL SENTUH (nonaktif saat popup) ── */}
-      <TouchControls active={phase === 'playing'} />
     </div>
   );
 }

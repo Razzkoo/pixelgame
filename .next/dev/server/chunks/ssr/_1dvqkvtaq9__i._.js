@@ -9,9 +9,9 @@ __turbopack_context__.s([
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
 /**
  * app/page.tsx  —  PAGE 1: Landing / Index
- * Displays the game title with pixel font and Sunny Land background.
- * Uses updated SunnyLandBackground and memori_pack_v2 UI/item assets
- * with fallback rendering if an asset fails to load.
+ * Popup selamat datang memakai gambar /ui/popups/popup_welcome.png (240x162 px seni, dari memori_pack_v2).
+ * Tombol "Mulai Petualangan" sudah ter-bake di gambar, jadi cukup diberi area klik transparan
+ * tepat di atasnya. Bila gambar gagal dimuat, tampil panel CSS cadangan seperti versi sebelumnya.
  */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/navigation.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$SunnyLandBackground$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/SunnyLandBackground.tsx [app-ssr] (ecmascript)");
@@ -22,42 +22,323 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$t
 ;
 ;
 ;
-function PixelAssetImage({ src, alt, fallback, className = '', style }) {
+// ── UKURAN & HOTSPOT POPUP (satuan px seni pada popup_welcome.png) ──
+const POPUP_SRC = '/ui/popups/popup_welcome.png';
+const POPUP_W = 240;
+const POPUP_H = 162;
+const START_BTN = {
+    x: 54,
+    y: 118,
+    w: 128,
+    h: 24
+}; // posisi tombol "MULAI PETUALANGAN" di dalam gambar
+/** Skala bilangan bulat agar pixel tetap tajam; mengikuti lebar & tinggi layar. */ function usePopupScale(maxScale = 4) {
+    const [scale, setScale] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(3);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const update = ()=>{
+            const byWidth = Math.floor((window.innerWidth - 32) / POPUP_W);
+            const byHeight = Math.floor(window.innerHeight * 0.6 / POPUP_H);
+            setScale(Math.max(1, Math.min(maxScale, byWidth, byHeight)));
+        };
+        update();
+        window.addEventListener('resize', update);
+        return ()=>window.removeEventListener('resize', update);
+    }, [
+        maxScale
+    ]);
+    return scale;
+}
+// ── POPUP SELAMAT DATANG (gambar + area klik) ─────────────────
+function WelcomePopup({ onStart, fallback }) {
     const [failed, setFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
-    if (failed) {
-        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
-            children: fallback
-        }, void 0, false, {
-            fileName: "[project]/app/page.tsx",
-            lineNumber: 31,
-            columnNumber: 12
-        }, this);
-    }
-    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
-        src: src,
-        alt: alt,
-        onError: ()=>setFailed(true),
-        draggable: false,
-        className: `select-none object-contain [image-rendering:pixelated] ${className}`,
-        style: style
+    const [hover, setHover] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [pressed, setPressed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const scale = usePopupScale();
+    if (failed) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+        children: fallback
     }, void 0, false, {
         fileName: "[project]/app/page.tsx",
-        lineNumber: 35,
+        lineNumber: 44,
+        columnNumber: 22
+    }, this);
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "relative mx-auto select-none",
+        style: {
+            width: POPUP_W * scale,
+            height: POPUP_H * scale
+        },
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                src: POPUP_SRC,
+                alt: "Selamat datang di Memori & Ingatan",
+                width: POPUP_W * scale,
+                height: POPUP_H * scale,
+                draggable: false,
+                onError: ()=>setFailed(true),
+                style: {
+                    display: 'block',
+                    imageRendering: 'pixelated'
+                }
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 48,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                type: "button",
+                "aria-label": "Mulai Petualangan",
+                onClick: onStart,
+                onMouseEnter: ()=>setHover(true),
+                onMouseLeave: ()=>{
+                    setHover(false);
+                    setPressed(false);
+                },
+                onMouseDown: ()=>setPressed(true),
+                onMouseUp: ()=>setPressed(false),
+                onTouchStart: ()=>setPressed(true),
+                onTouchEnd: ()=>setPressed(false),
+                className: "absolute cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300",
+                style: {
+                    left: START_BTN.x * scale,
+                    top: START_BTN.y * scale,
+                    width: START_BTN.w * scale,
+                    height: START_BTN.h * scale,
+                    border: 0,
+                    padding: 0,
+                    background: pressed ? 'rgba(0,0,0,0.22)' : hover ? 'rgba(255,255,255,0.16)' : 'transparent',
+                    transition: 'background 80ms'
+                }
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 58,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/app/page.tsx",
+        lineNumber: 47,
         columnNumber: 5
     }, this);
 }
-// Inner component that uses hooks (needs to be wrapped in provider at app level)
+// ── PANEL CSS CADANGAN (dipakai bila popup_welcome.png tidak ditemukan) ──
+function WelcomeFallbackPanel({ onStart, showPress }) {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "pixel-panel mx-auto w-full max-w-2xl rounded-none p-6 text-center md:p-10",
+        style: {
+            border: '4px solid #FFD700'
+        },
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "font-pixel mb-4 text-xs md:text-sm",
+                style: {
+                    color: '#87CEEB',
+                    letterSpacing: 2
+                },
+                children: "✦ PIXEL GAME 2D ✦"
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 94,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
+                className: "font-pixel mb-2 leading-relaxed",
+                style: {
+                    fontSize: 'clamp(18px, 4vw, 36px)',
+                    color: '#FFD700',
+                    textShadow: '4px 4px 0 #8B6355, 2px 2px 0 #000',
+                    lineHeight: 1.5
+                },
+                children: "MEMORI"
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 97,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "font-pixel mb-6",
+                style: {
+                    fontSize: 'clamp(10px, 2.5vw, 20px)',
+                    color: '#98FB98',
+                    letterSpacing: 3,
+                    textShadow: '2px 2px 0 #2d6a27'
+                },
+                children: "& INGATAN"
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 103,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                style: {
+                    height: 3,
+                    background: 'linear-gradient(90deg, transparent, #FFD700, transparent)',
+                    marginBottom: 20
+                }
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 109,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "font-pixel mb-8",
+                style: {
+                    fontSize: 'clamp(7px, 1.5vw, 10px)',
+                    color: '#DDA0DD',
+                    lineHeight: 2.2
+                },
+                children: [
+                    "Kumpulkan serpihan kenangan yang tersebar",
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("br", {}, void 0, false, {
+                        fileName: "[project]/app/page.tsx",
+                        lineNumber: 112,
+                        columnNumber: 9
+                    }, this),
+                    "di Negeri Sunny Land yang cerah."
+                ]
+            }, void 0, true, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 110,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                type: "button",
+                onClick: onStart,
+                className: "btn-pixel mx-auto",
+                style: {
+                    fontSize: 'clamp(8px, 2vw, 12px)'
+                },
+                children: "▶ MULAI PETUALANGAN"
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 115,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "font-pixel mt-6",
+                style: {
+                    fontSize: 8,
+                    color: '#87CEEB',
+                    opacity: showPress ? 1 : 0,
+                    transition: 'opacity 0.1s'
+                },
+                children: "Tekan ENTER atau SPACE untuk mulai"
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 118,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/app/page.tsx",
+        lineNumber: 90,
+        columnNumber: 5
+    }, this);
+}
+// ── SERPIHAN KENANGAN (frame dari serpihan_kenangan_sheet.png) ──
+const GEM_SHEET = '/sprites/items/serpihan_kenangan_sheet.png'; // 16 frame 16x16: tiap jenis 4 frame kilau
+const GEM_SCALE = 2;
+function GemSprite({ typeIndex, tick, color }) {
+    const [failed, setFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    if (failed) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(MemoryGem, {
+        color: color
+    }, void 0, false, {
+        fileName: "[project]/app/page.tsx",
+        lineNumber: 131,
+        columnNumber: 22
+    }, this);
+    const frame = typeIndex * 4 + tick % 4;
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                src: GEM_SHEET,
+                alt: "",
+                onError: ()=>setFailed(true),
+                style: {
+                    display: 'none'
+                }
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 136,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                "aria-hidden": true,
+                className: "mx-auto",
+                style: {
+                    width: 16 * GEM_SCALE,
+                    height: 16 * GEM_SCALE,
+                    backgroundImage: `url(${GEM_SHEET})`,
+                    backgroundSize: `${16 * 16 * GEM_SCALE}px ${16 * GEM_SCALE}px`,
+                    backgroundPosition: `-${frame * 16 * GEM_SCALE}px 0`,
+                    backgroundRepeat: 'no-repeat',
+                    imageRendering: 'pixelated'
+                }
+            }, void 0, false, {
+                fileName: "[project]/app/page.tsx",
+                lineNumber: 137,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/app/page.tsx",
+        lineNumber: 134,
+        columnNumber: 5
+    }, this);
+}
+function MemoryGem({ color }) {
+    const box = (top, left, w, h, bg)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            style: {
+                position: 'absolute',
+                top,
+                left,
+                width: w,
+                height: h,
+                background: bg
+            }
+        }, void 0, false, {
+            fileName: "[project]/app/page.tsx",
+            lineNumber: 156,
+            columnNumber: 5
+        }, this);
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        style: {
+            position: 'relative',
+            width: 20,
+            height: 24,
+            imageRendering: 'pixelated',
+            margin: '0 auto'
+        },
+        children: [
+            box(0, 6, 8, 4, color),
+            box(4, 2, 16, 10, color),
+            box(4, 2, 8, 10, `${color}CC`),
+            box(14, 4, 12, 6, color),
+            box(20, 8, 4, 4, color),
+            box(5, 4, 4, 4, 'rgba(255,255,255,0.6)')
+        ]
+    }, void 0, true, {
+        fileName: "[project]/app/page.tsx",
+        lineNumber: 159,
+        columnNumber: 5
+    }, this);
+}
+// ── HALAMAN ───────────────────────────────────────────────────
 function LandingContent() {
     const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRouter"])();
     const [showPress, setShowPress] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
-    const [btnPressed, setBtnPressed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
-    const [btnImgFailed, setBtnImgFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
-    // Blinking "press start" effect
+    const [gemTick, setGemTick] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    // teks "tekan ENTER" berkedip
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
         const timer = setInterval(()=>setShowPress((v)=>!v), 700);
         return ()=>clearInterval(timer);
     }, []);
-    // Keyboard shortcut to start
+    // animasi kilau serpihan
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const timer = setInterval(()=>setGemTick((t)=>t + 1), 180);
+        return ()=>clearInterval(timer);
+    }, []);
+    const start = ()=>router.push('/menu');
+    // pintasan keyboard
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
         const onKey = (e)=>{
             if (e.key === 'Enter' || e.key === ' ') {
@@ -70,7 +351,6 @@ function LandingContent() {
     }, [
         router
     ]);
-    const startBtnSrc = btnPressed ? '/ui/elements/btn_green_pressed.png' : '/ui/elements/btn_green_normal.png';
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden",
         style: {
@@ -82,7 +362,7 @@ function LandingContent() {
                 animateAtmosphere: true
             }, void 0, false, {
                 fileName: "[project]/app/page.tsx",
-                lineNumber: 81,
+                lineNumber: 208,
                 columnNumber: 7
             }, this),
             sparklePositions.map((pos, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -100,159 +380,44 @@ function LandingContent() {
                     }
                 }, i, false, {
                     fileName: "[project]/app/page.tsx",
-                    lineNumber: 85,
+                    lineNumber: 212,
                     columnNumber: 9
                 }, this)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "relative z-10 flex w-full flex-1 flex-col items-center justify-center px-4 pt-12",
+                className: "relative z-10 flex w-full flex-1 flex-col items-center justify-center px-4 pt-6",
                 children: [
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "pixel-panel mx-auto w-full max-w-2xl rounded-none p-6 text-center md:p-10",
-                        style: {
-                            border: '4px solid #FFD700'
-                        },
-                        children: [
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                className: "font-pixel mb-4 text-xs md:text-sm",
-                                style: {
-                                    color: '#87CEEB',
-                                    letterSpacing: 2
-                                },
-                                children: "✦ PIXEL GAME 2D ✦"
-                            }, void 0, false, {
-                                fileName: "[project]/app/page.tsx",
-                                lineNumber: 110,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
-                                className: "font-pixel mb-2 leading-relaxed",
-                                style: {
-                                    fontSize: 'clamp(18px, 4vw, 36px)',
-                                    color: '#FFD700',
-                                    textShadow: '4px 4px 0 #8B6355, 2px 2px 0 #000',
-                                    lineHeight: 1.5
-                                },
-                                children: "MEMORI"
-                            }, void 0, false, {
-                                fileName: "[project]/app/page.tsx",
-                                lineNumber: 118,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "font-pixel mb-6",
-                                style: {
-                                    fontSize: 'clamp(10px, 2.5vw, 20px)',
-                                    color: '#98FB98',
-                                    letterSpacing: 3,
-                                    textShadow: '2px 2px 0 #2d6a27'
-                                },
-                                children: "& INGATAN"
-                            }, void 0, false, {
-                                fileName: "[project]/app/page.tsx",
-                                lineNumber: 129,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                style: {
-                                    height: 3,
-                                    background: 'linear-gradient(90deg, transparent, #FFD700, transparent)',
-                                    marginBottom: 20
-                                }
-                            }, void 0, false, {
-                                fileName: "[project]/app/page.tsx",
-                                lineNumber: 142,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                className: "font-pixel mb-8",
-                                style: {
-                                    fontSize: 'clamp(7px, 1.5vw, 10px)',
-                                    color: '#DDA0DD',
-                                    lineHeight: 2.2
-                                },
-                                children: [
-                                    "Kumpulkan serpihan kenangan yang tersebar",
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("br", {}, void 0, false, {
-                                        fileName: "[project]/app/page.tsx",
-                                        lineNumber: 161,
-                                        columnNumber: 13
-                                    }, this),
-                                    "di Negeri Sunny Land yang cerah."
-                                ]
-                            }, void 0, true, {
-                                fileName: "[project]/app/page.tsx",
-                                lineNumber: 152,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                type: "button",
-                                onClick: ()=>router.push('/menu'),
-                                onMouseDown: ()=>setBtnPressed(true),
-                                onMouseUp: ()=>setBtnPressed(false),
-                                onMouseLeave: ()=>setBtnPressed(false),
-                                onTouchStart: ()=>setBtnPressed(true),
-                                onTouchEnd: ()=>setBtnPressed(false),
-                                className: "relative mx-auto inline-flex min-w-[230px] cursor-pointer items-center justify-center px-8 py-4 transition-transform active:translate-y-0.5 md:min-w-[270px]",
-                                style: {
-                                    imageRendering: 'pixelated'
-                                },
-                                children: [
-                                    !btnImgFailed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
-                                        src: startBtnSrc,
-                                        alt: "",
-                                        onError: ()=>setBtnImgFailed(true),
-                                        draggable: false,
-                                        className: "pointer-events-none absolute inset-0 h-full w-full object-fill [image-rendering:pixelated]"
-                                    }, void 0, false, {
-                                        fileName: "[project]/app/page.tsx",
-                                        lineNumber: 178,
-                                        columnNumber: 15
-                                    }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "btn-pixel pointer-events-none absolute inset-0"
-                                    }, void 0, false, {
-                                        fileName: "[project]/app/page.tsx",
-                                        lineNumber: 186,
-                                        columnNumber: 15
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "font-pixel relative z-10 text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.85)]",
-                                        style: {
-                                            fontSize: 'clamp(8px, 2vw, 12px)'
-                                        },
-                                        children: "▶ MULAI PETUALANGAN"
-                                    }, void 0, false, {
-                                        fileName: "[project]/app/page.tsx",
-                                        lineNumber: 188,
-                                        columnNumber: 13
-                                    }, this)
-                                ]
-                            }, void 0, true, {
-                                fileName: "[project]/app/page.tsx",
-                                lineNumber: 166,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                className: "font-pixel mt-6",
-                                style: {
-                                    fontSize: 8,
-                                    color: '#87CEEB',
-                                    opacity: showPress ? 1 : 0,
-                                    transition: 'opacity 0.1s'
-                                },
-                                children: "Tekan ENTER atau SPACE untuk mulai"
-                            }, void 0, false, {
-                                fileName: "[project]/app/page.tsx",
-                                lineNumber: 197,
-                                columnNumber: 11
-                            }, this)
-                        ]
-                    }, void 0, true, {
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(WelcomePopup, {
+                        onStart: start,
+                        fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(WelcomeFallbackPanel, {
+                            onStart: start,
+                            showPress: showPress
+                        }, void 0, false, {
+                            fileName: "[project]/app/page.tsx",
+                            lineNumber: 231,
+                            columnNumber: 49
+                        }, this)
+                    }, void 0, false, {
                         fileName: "[project]/app/page.tsx",
-                        lineNumber: 105,
+                        lineNumber: 231,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "font-pixel mt-4 text-center",
+                        style: {
+                            fontSize: 8,
+                            color: '#fff',
+                            textShadow: '1px 1px 0 #000',
+                            opacity: showPress ? 1 : 0,
+                            transition: 'opacity 0.1s'
+                        },
+                        children: "Tekan ENTER atau SPACE untuk mulai"
+                    }, void 0, false, {
+                        fileName: "[project]/app/page.tsx",
+                        lineNumber: 234,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "mt-8 flex flex-wrap justify-center gap-6",
+                        className: "mt-5 flex flex-wrap justify-center gap-6",
                         children: memoryGems.map((gem, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                 className: "font-pixel text-center",
                                 style: {
@@ -260,25 +425,13 @@ function LandingContent() {
                                     animationDelay: `${i * 0.3}s`
                                 },
                                 children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelAssetImage, {
-                                        src: gem.spriteSrc,
-                                        alt: gem.label,
-                                        className: "mx-auto h-6 w-6",
-                                        style: {
-                                            width: 24,
-                                            height: 24,
-                                            filter: `hue-rotate(${gem.hueDeg}deg)`
-                                        },
-                                        fallback: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(MemoryGem, {
-                                            color: gem.color
-                                        }, void 0, false, {
-                                            fileName: "[project]/app/page.tsx",
-                                            lineNumber: 226,
-                                            columnNumber: 27
-                                        }, this)
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(GemSprite, {
+                                        typeIndex: i,
+                                        tick: gemTick,
+                                        color: gem.color
                                     }, void 0, false, {
                                         fileName: "[project]/app/page.tsx",
-                                        lineNumber: 221,
+                                        lineNumber: 255,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -291,24 +444,24 @@ function LandingContent() {
                                         children: gem.label
                                     }, void 0, false, {
                                         fileName: "[project]/app/page.tsx",
-                                        lineNumber: 228,
+                                        lineNumber: 256,
                                         columnNumber: 15
                                     }, this)
                                 ]
-                            }, i, true, {
+                            }, gem.label, true, {
                                 fileName: "[project]/app/page.tsx",
-                                lineNumber: 213,
+                                lineNumber: 250,
                                 columnNumber: 13
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/page.tsx",
-                        lineNumber: 211,
+                        lineNumber: 248,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/page.tsx",
-                lineNumber: 103,
+                lineNumber: 230,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -322,127 +475,25 @@ function LandingContent() {
                         fontSize: 7,
                         color: '#5db85b'
                     },
-                    children: "⌨ WASD / ARROW KEYS  |  SPACE to JUMP  |  📱 TOUCH CONTROLS SUPPORTED"
+                    children: "⌨ WASD / ARROW KEYS  |  SPACE to JUMP  |  KLIK KIRI to ATTACK  |  📱 TOUCH CONTROLS SUPPORTED"
                 }, void 0, false, {
                     fileName: "[project]/app/page.tsx",
-                    lineNumber: 248,
+                    lineNumber: 264,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/page.tsx",
-                lineNumber: 244,
+                lineNumber: 263,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/page.tsx",
-        lineNumber: 76,
+        lineNumber: 203,
         columnNumber: 5
     }, this);
 }
-// ── DECORATIVE COMPONENTS ─────────────────────
-function MemoryGem({ color }) {
-    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        style: {
-            position: 'relative',
-            width: 20,
-            height: 24,
-            imageRendering: 'pixelated',
-            margin: '0 auto'
-        },
-        children: [
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                style: {
-                    position: 'absolute',
-                    top: 0,
-                    left: 6,
-                    width: 8,
-                    height: 4,
-                    background: color
-                }
-            }, void 0, false, {
-                fileName: "[project]/app/page.tsx",
-                lineNumber: 270,
-                columnNumber: 7
-            }, this),
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                style: {
-                    position: 'absolute',
-                    top: 4,
-                    left: 2,
-                    width: 16,
-                    height: 10,
-                    background: color
-                }
-            }, void 0, false, {
-                fileName: "[project]/app/page.tsx",
-                lineNumber: 280,
-                columnNumber: 7
-            }, this),
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                style: {
-                    position: 'absolute',
-                    top: 4,
-                    left: 2,
-                    width: 8,
-                    height: 10,
-                    background: `${color}CC`
-                }
-            }, void 0, false, {
-                fileName: "[project]/app/page.tsx",
-                lineNumber: 290,
-                columnNumber: 7
-            }, this),
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                style: {
-                    position: 'absolute',
-                    top: 14,
-                    left: 4,
-                    width: 12,
-                    height: 6,
-                    background: color
-                }
-            }, void 0, false, {
-                fileName: "[project]/app/page.tsx",
-                lineNumber: 300,
-                columnNumber: 7
-            }, this),
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                style: {
-                    position: 'absolute',
-                    top: 20,
-                    left: 8,
-                    width: 4,
-                    height: 4,
-                    background: color
-                }
-            }, void 0, false, {
-                fileName: "[project]/app/page.tsx",
-                lineNumber: 310,
-                columnNumber: 7
-            }, this),
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                style: {
-                    position: 'absolute',
-                    top: 5,
-                    left: 4,
-                    width: 4,
-                    height: 4,
-                    background: 'rgba(255,255,255,0.6)'
-                }
-            }, void 0, false, {
-                fileName: "[project]/app/page.tsx",
-                lineNumber: 321,
-                columnNumber: 7
-            }, this)
-        ]
-    }, void 0, true, {
-        fileName: "[project]/app/page.tsx",
-        lineNumber: 261,
-        columnNumber: 5
-    }, this);
-}
-// ── STATIC DATA ───────────────────────────────
+// ── DATA STATIS ───────────────────────────────────────────────
 const sparklePositions = [
     {
         x: 10,
@@ -487,42 +538,35 @@ const sparklePositions = [
         offset: 0.8
     }
 ];
+// urutan sama dengan baris pada serpihan_kenangan_sheet.png: kenangan, memori, ingatan, kisah
 const memoryGems = [
     {
         color: '#FFD700',
-        label: 'KENANGAN',
-        spriteSrc: '/ui/elements/icon_gem.png',
-        hueDeg: 0
+        label: 'KENANGAN'
     },
     {
-        color: '#DDA0DD',
-        label: 'MEMORI',
-        spriteSrc: '/ui/elements/icon_gem.png',
-        hueDeg: 265
+        color: '#F48FB1',
+        label: 'MEMORI'
     },
     {
-        color: '#87CEEB',
-        label: 'INGATAN',
-        spriteSrc: '/ui/elements/icon_gem.png',
-        hueDeg: 165
+        color: '#4FC3F7',
+        label: 'INGATAN'
     },
     {
-        color: '#98FB98',
-        label: 'KISAH',
-        spriteSrc: '/ui/elements/icon_gem.png',
-        hueDeg: 85
+        color: '#8CF060',
+        label: 'KISAH'
     }
 ];
 function HomePage() {
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["GameProvider"], {
         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(LandingContent, {}, void 0, false, {
             fileName: "[project]/app/page.tsx",
-            lineNumber: 359,
+            lineNumber: 296,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/app/page.tsx",
-        lineNumber: 358,
+        lineNumber: 295,
         columnNumber: 5
     }, this);
 }
@@ -632,10 +676,12 @@ const FLOCK_BIRDS = [
         bobFreq: 5.0
     }
 ];
-function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosphere = true, className = '' }) {
+function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosphere = true, fit = 'cover', scrollEvent, worldHeight = 360, tileHeight, skyFill = '#3fb8f5', className = '' }) {
     const [failedAssets, setFailedAssets] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
     const [elapsed, setElapsed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
     const [baseFrame, setBaseFrame] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    const tileRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const camXRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(0);
     const handleError = (key)=>{
         setFailedAssets((prev)=>({
                 ...prev,
@@ -666,6 +712,32 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
     }, [
         animateAtmosphere
     ]);
+    // Geser latar mengikuti kamera game (hanya mode 'tile'); diubah langsung pada elemen agar tanpa re-render
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (fit !== 'tile' || !scrollEvent) return;
+        const apply = ()=>{
+            const el = tileRef.current;
+            if (!el) return;
+            const scale = (tileHeight ?? el.clientHeight) / worldHeight;
+            el.style.backgroundPositionX = `${Math.round(-camXRef.current * scale)}px`;
+        };
+        const onCam = (e)=>{
+            camXRef.current = e.detail.x;
+            apply();
+        };
+        window.addEventListener(scrollEvent, onCam);
+        window.addEventListener('resize', apply);
+        apply();
+        return ()=>{
+            window.removeEventListener(scrollEvent, onCam);
+            window.removeEventListener('resize', apply);
+        };
+    }, [
+        fit,
+        scrollEvent,
+        worldHeight,
+        tileHeight
+    ]);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: `pointer-events-none absolute inset-0 select-none overflow-hidden ${className}`,
         "aria-hidden": "true",
@@ -673,21 +745,54 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "absolute inset-0",
                 style: {
-                    background: 'linear-gradient(180deg, #4fc3f7 0%, #81d4fa 52%, #b9f6ca 100%)'
+                    background: fit === 'tile' && tileHeight ? skyFill : 'linear-gradient(180deg, #4fc3f7 0%, #81d4fa 52%, #b9f6ca 100%)'
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 111,
+                lineNumber: 160,
                 columnNumber: 7
             }, this),
-            !bgFailed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+            !bgFailed && fit === 'cover' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
                 src: bgSrc,
                 alt: "",
                 onError: ()=>handleError(bgSrc),
                 className: "absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]"
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 121,
+                lineNumber: 172,
+                columnNumber: 9
+            }, this),
+            !bgFailed && fit === 'tile' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        ref: tileRef,
+                        className: "absolute inset-0",
+                        style: {
+                            backgroundImage: `url(${bgSrc})`,
+                            backgroundRepeat: 'repeat-x',
+                            backgroundSize: tileHeight ? `auto ${tileHeight}px` : 'auto 100%',
+                            backgroundPosition: tileHeight ? '0px 100%' : '0px 0px',
+                            imageRendering: 'pixelated'
+                        }
+                    }, void 0, false, {
+                        fileName: "[project]/components/SunnyLandBackground.tsx",
+                        lineNumber: 183,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                        src: bgSrc,
+                        alt: "",
+                        onError: ()=>handleError(bgSrc),
+                        className: "hidden"
+                    }, void 0, false, {
+                        fileName: "[project]/components/SunnyLandBackground.tsx",
+                        lineNumber: 195,
+                        columnNumber: 11
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/components/SunnyLandBackground.tsx",
+                lineNumber: 182,
                 columnNumber: 9
             }, this),
             MOVING_CLOUDS.map((cloud)=>{
@@ -704,12 +809,12 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                     },
                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelCloud, {}, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 145,
+                        lineNumber: 215,
                         columnNumber: 13
                     }, this)
                 }, cloud.id, false, {
                     fileName: "[project]/components/SunnyLandBackground.tsx",
-                    lineNumber: 133,
+                    lineNumber: 203,
                     columnNumber: 11
                 }, this);
             }),
@@ -740,18 +845,18 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 172,
+                        lineNumber: 242,
                         columnNumber: 17
                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelBirdFallback, {
                         frame: frame
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 184,
+                        lineNumber: 254,
                         columnNumber: 17
                     }, this)
                 }, bird.id, false, {
                     fileName: "[project]/components/SunnyLandBackground.tsx",
-                    lineNumber: 158,
+                    lineNumber: 228,
                     columnNumber: 13
                 }, this);
             }),
@@ -762,7 +867,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 className: "hidden"
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 192,
+                lineNumber: 262,
                 columnNumber: 9
             }, this),
             bgFailed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -779,7 +884,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 203,
+                        lineNumber: 273,
                         columnNumber: 11
                     }, this),
                     !skyOnly && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -793,7 +898,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                                 }
                             }, void 0, false, {
                                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                                lineNumber: 216,
+                                lineNumber: 286,
                                 columnNumber: 15
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -805,25 +910,25 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                                 }
                             }, void 0, false, {
                                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                                lineNumber: 220,
+                                lineNumber: 290,
                                 columnNumber: 15
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 215,
+                        lineNumber: 285,
                         columnNumber: 13
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 202,
+                lineNumber: 272,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/SunnyLandBackground.tsx",
-        lineNumber: 106,
+        lineNumber: 155,
         columnNumber: 5
     }, this);
 }
@@ -847,7 +952,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 244,
+                lineNumber: 314,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -861,7 +966,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 245,
+                lineNumber: 315,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -875,7 +980,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 247,
+                lineNumber: 317,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -889,7 +994,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 248,
+                lineNumber: 318,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -903,7 +1008,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 249,
+                lineNumber: 319,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -917,7 +1022,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 250,
+                lineNumber: 320,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -931,13 +1036,13 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 251,
+                lineNumber: 321,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/SunnyLandBackground.tsx",
-        lineNumber: 235,
+        lineNumber: 305,
         columnNumber: 5
     }, this);
 }
@@ -962,7 +1067,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 262,
+                lineNumber: 332,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -976,7 +1081,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 264,
+                lineNumber: 334,
                 columnNumber: 7
             }, this),
             wingUp ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -992,7 +1097,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 268,
+                        lineNumber: 338,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1006,13 +1111,13 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 269,
+                        lineNumber: 339,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 267,
+                lineNumber: 337,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
                 children: [
@@ -1027,7 +1132,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 273,
+                        lineNumber: 343,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1041,19 +1146,19 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 274,
+                        lineNumber: 344,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 272,
+                lineNumber: 342,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/SunnyLandBackground.tsx",
-        lineNumber: 260,
+        lineNumber: 330,
         columnNumber: 5
     }, this);
 }

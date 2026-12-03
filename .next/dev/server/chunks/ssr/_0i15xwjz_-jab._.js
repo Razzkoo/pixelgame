@@ -9,8 +9,10 @@ __turbopack_context__.s([
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
 /**
  * app/menu/page.tsx  —  PAGE 2: Character Selection Menu
- * Player picks a character (fico, oyen, kai) before entering the game.
- * Selected character is passed via URL query param to the game page.
+ * Memakai popup /ui/popups/popup_menu.png (300x200 px seni, satu tema dengan popup_welcome.png).
+ * Gambar hanya berisi bingkai: 3 slot karakter, kotak info, dan tombol "MULAI PERMAINAN" ter-bake.
+ * Karakter animasi, nama, deskripsi, dan area klik ditumpuk di atas gambar sesuai koordinat seni.
+ * Layar sempit (<620px) atau gambar gagal dimuat -> tampilan kartu lama (fallback).
  */ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/navigation.js [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$SunnyLandBackground$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/SunnyLandBackground.tsx [app-ssr] (ecmascript)");
@@ -23,6 +25,35 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$t
 ;
 ;
 ;
+// ── KOORDINAT PADA popup_menu.png (px seni) ──
+const POPUP_SRC = '/ui/popups/popup_menu.png';
+const POPUP_W = 300;
+const POPUP_H = 200;
+const SLOT = {
+    xs: [
+        14,
+        106,
+        198
+    ],
+    y: 44,
+    w: 84,
+    h: 84,
+    groundY: 57,
+    plateY: 62,
+    plateH: 18
+};
+const INFO = {
+    x: 14,
+    y: 134,
+    w: 268,
+    h: 28
+};
+const BTN = {
+    x: 84,
+    y: 168,
+    w: 128,
+    h: 24
+};
 function PixelActionButton({ normalSrc, pressedSrc, fallbackClassName, disabled = false, onClick, style, children }) {
     const [pressed, setPressed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [imgFailed, setImgFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
@@ -52,13 +83,13 @@ function PixelActionButton({ normalSrc, pressedSrc, fallbackClassName, disabled 
                 className: "pointer-events-none absolute inset-0 h-full w-full object-fill [image-rendering:pixelated]"
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 58,
+                lineNumber: 55,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                 className: `${fallbackClassName} pointer-events-none absolute inset-0`
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 66,
+                lineNumber: 63,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -66,21 +97,40 @@ function PixelActionButton({ normalSrc, pressedSrc, fallbackClassName, disabled 
                 children: children
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 68,
+                lineNumber: 65,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/menu/page.tsx",
-        lineNumber: 40,
+        lineNumber: 42,
         columnNumber: 5
     }, this);
+}
+// ── UKURAN LAYAR ──────────────────────────────
+function useViewport() {
+    const [vp, setVp] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({
+        w: 1280,
+        h: 720
+    });
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const on = ()=>setVp({
+                w: window.innerWidth,
+                h: window.innerHeight
+            });
+        on();
+        window.addEventListener('resize', on);
+        return ()=>window.removeEventListener('resize', on);
+    }, []);
+    return vp;
 }
 function MenuPage() {
     const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRouter"])();
     const { setSelectedCharacter } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useGame"])();
     const [selected, setSelected] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const [hovering, setHovering] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [popupFailed, setPopupFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const { w: vw, h: vh } = useViewport();
     const handleSelect = (char)=>{
         setSelected(char);
         setSelectedCharacter(char);
@@ -90,19 +140,30 @@ function MenuPage() {
         setSelectedCharacter(selected);
         router.push(`/game?character=${selected.id}`);
     };
+    // ENTER = mulai, panah kiri/kanan = ganti pilihan
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
         const onKeyDown = (e)=>{
             if (e.key === 'Enter' && selected) {
                 e.preventDefault();
                 router.push(`/game?character=${selected.id}`);
+            } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                const i = selected ? __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"].findIndex((c)=>c.id === selected.id) : -1;
+                const next = e.key === 'ArrowRight' ? (i + 1) % __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"].length : i <= 0 ? __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"].length - 1 : i - 1;
+                setSelected(__TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"][next]);
+                setSelectedCharacter(__TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"][next]);
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return ()=>window.removeEventListener('keydown', onKeyDown);
     }, [
         selected,
-        router
+        router,
+        setSelectedCharacter
     ]);
+    // skala popup (bilangan bulat) mengikuti lebar & tinggi layar
+    const scale = Math.max(1, Math.min(4, Math.floor((vw - 32) / POPUP_W), Math.floor(vh * 0.72 / POPUP_H)));
+    const useImagePopup = vw >= 620 && !popupFailed;
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "relative flex min-h-screen w-full flex-col overflow-hidden",
         style: {
@@ -114,7 +175,7 @@ function MenuPage() {
                 animateAtmosphere: true
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 109,
+                lineNumber: 127,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -124,7 +185,7 @@ function MenuPage() {
                 }
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 110,
+                lineNumber: 128,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -145,15 +206,15 @@ function MenuPage() {
                             children: "← KEMBALI"
                         }, void 0, false, {
                             fileName: "[project]/app/menu/page.tsx",
-                            lineNumber: 127,
+                            lineNumber: 142,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 120,
+                        lineNumber: 135,
                         columnNumber: 9
                     }, this),
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
+                    !useImagePopup && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
                         className: "font-pixel text-center",
                         style: {
                             fontSize: 'clamp(8px, 2vw, 14px)',
@@ -163,176 +224,438 @@ function MenuPage() {
                         children: "PILIH KARAKTER"
                     }, void 0, false, {
                         fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 130,
-                        columnNumber: 9
+                        lineNumber: 146,
+                        columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "hidden w-[100px] sm:block"
                     }, void 0, false, {
                         fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 141,
+                        lineNumber: 150,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 119,
+                lineNumber: 134,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-6",
+                className: "relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-4",
                 children: [
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "font-pixel mb-8 text-center",
-                        style: {
-                            fontSize: 'clamp(7px, 1.5vw, 10px)',
-                            color: '#F8FAFC',
-                            textShadow: '2px 2px 0 rgba(0,0,0,0.85)',
-                            lineHeight: 2
-                        },
-                        children: "Siapa yang akan menemanimu mengumpulkan kenangan?"
+                    useImagePopup ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(MenuPopup, {
+                        scale: scale,
+                        selected: selected,
+                        hovering: hovering,
+                        onSelect: handleSelect,
+                        onHover: setHovering,
+                        onStart: handleStart,
+                        onImageError: ()=>setPopupFailed(true)
                     }, void 0, false, {
                         fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 146,
-                        columnNumber: 9
-                    }, this),
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "mb-8 grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-3",
-                        children: __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"].map((char)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(CharacterCard, {
-                                character: char,
-                                isSelected: selected?.id === char.id,
-                                isHovering: hovering === char.id,
-                                onSelect: ()=>handleSelect(char),
-                                onHover: (h)=>setHovering(h ? char.id : null)
-                            }, char.id, false, {
-                                fileName: "[project]/app/menu/page.tsx",
-                                lineNumber: 161,
-                                columnNumber: 13
-                            }, this))
+                        lineNumber: 156,
+                        columnNumber: 11
+                    }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(MenuFallback, {
+                        selected: selected,
+                        hovering: hovering,
+                        onSelect: handleSelect,
+                        onHover: setHovering,
+                        onStart: handleStart
                     }, void 0, false, {
                         fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 159,
-                        columnNumber: 9
-                    }, this),
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "pixel-panel mb-6 w-full max-w-md p-4 text-center",
-                        style: {
-                            minHeight: 68,
-                            border: '3px solid #FFD700'
-                        },
-                        children: selected ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
-                            children: [
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                    className: "font-pixel mb-2",
-                                    style: {
-                                        fontSize: 10,
-                                        color: '#FFD700'
-                                    },
-                                    children: selected.name
-                                }, void 0, false, {
-                                    fileName: "[project]/app/menu/page.tsx",
-                                    lineNumber: 179,
-                                    columnNumber: 15
-                                }, this),
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "flex justify-center gap-4",
-                                    children: [
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(StatBadge, {
-                                            label: "SPD",
-                                            value: selected.speed,
-                                            max: 1.5,
-                                            color: "#5db85b"
-                                        }, void 0, false, {
-                                            fileName: "[project]/app/menu/page.tsx",
-                                            lineNumber: 183,
-                                            columnNumber: 17
-                                        }, this),
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(StatBadge, {
-                                            label: "JMP",
-                                            value: selected.jumpPower,
-                                            max: 1.5,
-                                            color: "#87CEEB"
-                                        }, void 0, false, {
-                                            fileName: "[project]/app/menu/page.tsx",
-                                            lineNumber: 184,
-                                            columnNumber: 17
-                                        }, this)
-                                    ]
-                                }, void 0, true, {
-                                    fileName: "[project]/app/menu/page.tsx",
-                                    lineNumber: 182,
-                                    columnNumber: 15
-                                }, this)
-                            ]
-                        }, void 0, true, {
-                            fileName: "[project]/app/menu/page.tsx",
-                            lineNumber: 178,
-                            columnNumber: 13
-                        }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                            className: "font-pixel",
-                            style: {
-                                fontSize: 8,
-                                color: '#CBD5E1'
-                            },
-                            children: "Pilih karaktermu di atas ↑"
-                        }, void 0, false, {
-                            fileName: "[project]/app/menu/page.tsx",
-                            lineNumber: 188,
-                            columnNumber: 13
-                        }, this)
-                    }, void 0, false, {
-                        fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 173,
-                        columnNumber: 9
-                    }, this),
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelActionButton, {
-                        normalSrc: "/ui/elements/btn_blue_normal.png",
-                        pressedSrc: "/ui/elements/btn_blue_pressed.png",
-                        fallbackClassName: "btn-pixel btn-pixel-purple",
-                        disabled: !selected,
-                        onClick: handleStart,
-                        style: {
-                            minWidth: 240,
-                            padding: '15px 36px'
-                        },
-                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                            style: {
-                                fontSize: 'clamp(8px, 2vw, 12px)'
-                            },
-                            children: "▶ MULAI PERMAINAN"
-                        }, void 0, false, {
-                            fileName: "[project]/app/menu/page.tsx",
-                            lineNumber: 206,
-                            columnNumber: 11
-                        }, this)
-                    }, void 0, false, {
-                        fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 195,
-                        columnNumber: 9
+                        lineNumber: 166,
+                        columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "font-pixel mt-4",
+                        className: "font-pixel mt-4 text-center",
                         style: {
                             fontSize: 7,
                             color: '#E0F2FE',
                             textShadow: '1px 1px 0 rgba(0,0,0,0.8)'
                         },
-                        children: "Tekan ENTER setelah memilih karakter"
+                        children: "Tekan ENTER setelah memilih karakter · ← → untuk berganti"
                     }, void 0, false, {
                         fileName: "[project]/app/menu/page.tsx",
-                        lineNumber: 209,
+                        lineNumber: 175,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 145,
+                lineNumber: 154,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/menu/page.tsx",
-        lineNumber: 104,
+        lineNumber: 125,
+        columnNumber: 5
+    }, this);
+}
+function MenuPopup({ scale: s, selected, hovering, onSelect, onHover, onStart, onImageError }) {
+    // ukuran piksel karakter dibuat bilangan bulat (P px per piksel seni karakter 32x32)
+    const P = Math.round(1.5 * s);
+    const charBox = 32 * P;
+    const spriteScale = charBox / 48; // PixelCharacter: ukuran kotak = 48 * scale
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "relative mx-auto select-none",
+        style: {
+            width: POPUP_W * s,
+            height: POPUP_H * s
+        },
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                src: POPUP_SRC,
+                alt: "Pilih karakter",
+                width: POPUP_W * s,
+                height: POPUP_H * s,
+                draggable: false,
+                onError: onImageError,
+                style: {
+                    display: 'block',
+                    imageRendering: 'pixelated'
+                }
+            }, void 0, false, {
+                fileName: "[project]/app/menu/page.tsx",
+                lineNumber: 200,
+                columnNumber: 7
+            }, this),
+            __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"].map((char, i)=>{
+                const isSel = selected?.id === char.id;
+                const isHover = hovering === char.id;
+                const x = SLOT.xs[i];
+                return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                    type: "button",
+                    "aria-label": `Pilih ${char.name}`,
+                    "aria-pressed": isSel,
+                    onClick: ()=>onSelect(char),
+                    onMouseEnter: ()=>onHover(char.id),
+                    onMouseLeave: ()=>onHover(null),
+                    className: "absolute cursor-pointer p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300",
+                    style: {
+                        left: x * s,
+                        top: SLOT.y * s,
+                        width: SLOT.w * s,
+                        height: SLOT.h * s,
+                        border: 0,
+                        background: isSel ? 'rgba(255,214,0,0.10)' : isHover ? 'rgba(255,255,255,0.06)' : 'transparent',
+                        boxShadow: isSel ? `0 0 0 ${s}px #ffd600, 0 0 ${6 * s}px rgba(255,214,0,0.45)` : 'none',
+                        transition: 'box-shadow 120ms, background 120ms'
+                    },
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "absolute",
+                            style: {
+                                left: (SLOT.w * s - charBox) / 2,
+                                top: SLOT.groundY * s - charBox + 2 * P,
+                                animation: isSel ? 'float 2s ease-in-out infinite' : 'none'
+                            },
+                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$PixelCharacter$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                character: char,
+                                scale: spriteScale,
+                                facing: "front",
+                                animate: isSel || isHover ? 'run' : 'idle'
+                            }, void 0, false, {
+                                fileName: "[project]/app/menu/page.tsx",
+                                lineNumber: 245,
+                                columnNumber: 15
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "[project]/app/menu/page.tsx",
+                            lineNumber: 237,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                            className: "font-pixel absolute flex items-center justify-center text-center",
+                            style: {
+                                left: 4 * s,
+                                width: (SLOT.w - 8) * s,
+                                top: SLOT.plateY * s,
+                                height: SLOT.plateH * s,
+                                fontSize: Math.max(6, Math.round(2.6 * s)),
+                                color: isSel ? '#FFD700' : '#fff',
+                                textShadow: '1px 1px 0 #141a2e',
+                                lineHeight: 1.2
+                            },
+                            children: char.name
+                        }, void 0, false, {
+                            fileName: "[project]/app/menu/page.tsx",
+                            lineNumber: 249,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, char.id, true, {
+                    fileName: "[project]/app/menu/page.tsx",
+                    lineNumber: 216,
+                    columnNumber: 11
+                }, this);
+            }),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "absolute flex items-center justify-between gap-3 overflow-hidden",
+                style: {
+                    left: INFO.x * s,
+                    top: INFO.y * s,
+                    width: INFO.w * s,
+                    height: INFO.h * s,
+                    padding: `${s}px ${3 * s}px`
+                },
+                children: selected ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "min-w-0 flex-1",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "font-pixel",
+                                    style: {
+                                        fontSize: Math.max(7, Math.round(2.6 * s)),
+                                        color: '#FFD700',
+                                        lineHeight: 1.4
+                                    },
+                                    children: selected.name
+                                }, void 0, false, {
+                                    fileName: "[project]/app/menu/page.tsx",
+                                    lineNumber: 276,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "font-pixel",
+                                    style: {
+                                        fontSize: Math.max(6, Math.round(2 * s)),
+                                        color: '#CBD5E1',
+                                        lineHeight: 1.5
+                                    },
+                                    children: selected.description
+                                }, void 0, false, {
+                                    fileName: "[project]/app/menu/page.tsx",
+                                    lineNumber: 279,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/app/menu/page.tsx",
+                            lineNumber: 275,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex shrink-0 flex-col gap-1",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(StatBadge, {
+                                    label: "SPD",
+                                    value: selected.speed,
+                                    max: 1.5,
+                                    color: "#5db85b"
+                                }, void 0, false, {
+                                    fileName: "[project]/app/menu/page.tsx",
+                                    lineNumber: 284,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(StatBadge, {
+                                    label: "JMP",
+                                    value: selected.jumpPower,
+                                    max: 1.5,
+                                    color: "#87CEEB"
+                                }, void 0, false, {
+                                    fileName: "[project]/app/menu/page.tsx",
+                                    lineNumber: 285,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/app/menu/page.tsx",
+                            lineNumber: 283,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/app/menu/page.tsx",
+                    lineNumber: 274,
+                    columnNumber: 11
+                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                    className: "font-pixel w-full text-center",
+                    style: {
+                        fontSize: Math.max(7, Math.round(2.4 * s)),
+                        color: '#CBD5E1'
+                    },
+                    children: "Pilih karaktermu di atas ↑"
+                }, void 0, false, {
+                    fileName: "[project]/app/menu/page.tsx",
+                    lineNumber: 289,
+                    columnNumber: 11
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/app/menu/page.tsx",
+                lineNumber: 269,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                type: "button",
+                "aria-label": "Mulai Permainan",
+                disabled: !selected,
+                onClick: onStart,
+                className: "absolute focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300",
+                style: {
+                    left: BTN.x * s,
+                    top: BTN.y * s,
+                    width: BTN.w * s,
+                    height: BTN.h * s,
+                    border: 0,
+                    padding: 0,
+                    cursor: selected ? 'pointer' : 'not-allowed',
+                    // belum memilih karakter -> tombol tampak redup
+                    background: selected ? 'transparent' : 'rgba(20,26,46,0.68)'
+                },
+                onMouseDown: (e)=>selected && (e.currentTarget.style.background = 'rgba(0,0,0,0.22)'),
+                onMouseUp: (e)=>selected && (e.currentTarget.style.background = 'transparent'),
+                onMouseEnter: (e)=>selected && (e.currentTarget.style.background = 'rgba(255,255,255,0.16)'),
+                onMouseLeave: (e)=>selected && (e.currentTarget.style.background = 'transparent')
+            }, void 0, false, {
+                fileName: "[project]/app/menu/page.tsx",
+                lineNumber: 296,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/app/menu/page.tsx",
+        lineNumber: 199,
+        columnNumber: 5
+    }, this);
+}
+// ── TAMPILAN LAMA (layar sempit / gambar gagal) ──
+function MenuFallback({ selected, hovering, onSelect, onHover, onStart }) {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "font-pixel mb-6 text-center",
+                style: {
+                    fontSize: 'clamp(7px, 1.5vw, 10px)',
+                    color: '#F8FAFC',
+                    textShadow: '2px 2px 0 rgba(0,0,0,0.85)',
+                    lineHeight: 2
+                },
+                children: "Siapa yang akan menemanimu mengumpulkan kenangan?"
+            }, void 0, false, {
+                fileName: "[project]/app/menu/page.tsx",
+                lineNumber: 326,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "mb-6 grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-3",
+                children: __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["CHARACTERS"].map((char)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(CharacterCard, {
+                        character: char,
+                        isSelected: selected?.id === char.id,
+                        isHovering: hovering === char.id,
+                        onSelect: ()=>onSelect(char),
+                        onHover: (h)=>onHover(h ? char.id : null)
+                    }, char.id, false, {
+                        fileName: "[project]/app/menu/page.tsx",
+                        lineNumber: 335,
+                        columnNumber: 11
+                    }, this))
+            }, void 0, false, {
+                fileName: "[project]/app/menu/page.tsx",
+                lineNumber: 333,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "pixel-panel mb-6 w-full max-w-md p-4 text-center",
+                style: {
+                    minHeight: 68,
+                    border: '3px solid #FFD700'
+                },
+                children: selected ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                            className: "font-pixel mb-2",
+                            style: {
+                                fontSize: 10,
+                                color: '#FFD700'
+                            },
+                            children: selected.name
+                        }, void 0, false, {
+                            fileName: "[project]/app/menu/page.tsx",
+                            lineNumber: 349,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex justify-center gap-4",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(StatBadge, {
+                                    label: "SPD",
+                                    value: selected.speed,
+                                    max: 1.5,
+                                    color: "#5db85b"
+                                }, void 0, false, {
+                                    fileName: "[project]/app/menu/page.tsx",
+                                    lineNumber: 351,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(StatBadge, {
+                                    label: "JMP",
+                                    value: selected.jumpPower,
+                                    max: 1.5,
+                                    color: "#87CEEB"
+                                }, void 0, false, {
+                                    fileName: "[project]/app/menu/page.tsx",
+                                    lineNumber: 352,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/app/menu/page.tsx",
+                            lineNumber: 350,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/app/menu/page.tsx",
+                    lineNumber: 348,
+                    columnNumber: 11
+                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                    className: "font-pixel",
+                    style: {
+                        fontSize: 8,
+                        color: '#CBD5E1'
+                    },
+                    children: "Pilih karaktermu di atas ↑"
+                }, void 0, false, {
+                    fileName: "[project]/app/menu/page.tsx",
+                    lineNumber: 356,
+                    columnNumber: 11
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/app/menu/page.tsx",
+                lineNumber: 346,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelActionButton, {
+                normalSrc: "/ui/elements/btn_green_normal.png",
+                pressedSrc: "/ui/elements/btn_green_pressed.png",
+                fallbackClassName: "btn-pixel",
+                disabled: !selected,
+                onClick: onStart,
+                style: {
+                    minWidth: 240,
+                    padding: '15px 36px'
+                },
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                    style: {
+                        fontSize: 'clamp(8px, 2vw, 12px)'
+                    },
+                    children: "▶ MULAI PERMAINAN"
+                }, void 0, false, {
+                    fileName: "[project]/app/menu/page.tsx",
+                    lineNumber: 368,
+                    columnNumber: 9
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/app/menu/page.tsx",
+                lineNumber: 360,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/app/menu/page.tsx",
+        lineNumber: 325,
         columnNumber: 5
     }, this);
 }
@@ -361,12 +684,12 @@ function CharacterCard({ character, isSelected, isHovering, onSelect, onHover })
                     animate: activeAnim
                 }, void 0, false, {
                     fileName: "[project]/app/menu/page.tsx",
-                    lineNumber: 263,
+                    lineNumber: 396,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 257,
+                lineNumber: 395,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -379,7 +702,7 @@ function CharacterCard({ character, isSelected, isHovering, onSelect, onHover })
                 children: character.name
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 272,
+                lineNumber: 398,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -392,7 +715,7 @@ function CharacterCard({ character, isSelected, isHovering, onSelect, onHover })
                 children: character.description
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 284,
+                lineNumber: 401,
                 columnNumber: 7
             }, this),
             isSelected && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -407,13 +730,13 @@ function CharacterCard({ character, isSelected, isHovering, onSelect, onHover })
                 children: "✓ DIPILIH"
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 293,
+                lineNumber: 403,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/menu/page.tsx",
-        lineNumber: 245,
+        lineNumber: 386,
         columnNumber: 5
     }, this);
 }
@@ -421,18 +744,20 @@ function CharacterCard({ character, isSelected, isHovering, onSelect, onHover })
 function StatBadge({ label, value, max, color }) {
     const pct = Math.min(100, Math.max(0, Math.round(value / max * 100)));
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "text-center",
+        className: "flex items-center gap-2 text-center",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                className: "font-pixel mb-1",
+                className: "font-pixel",
                 style: {
                     fontSize: 7,
-                    color: '#CBD5E1'
+                    color: '#CBD5E1',
+                    width: 22,
+                    textAlign: 'left'
                 },
                 children: label
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 326,
+                lineNumber: 416,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -450,18 +775,18 @@ function StatBadge({ label, value, max, color }) {
                     }
                 }, void 0, false, {
                     fileName: "[project]/app/menu/page.tsx",
-                    lineNumber: 337,
+                    lineNumber: 418,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/menu/page.tsx",
-                lineNumber: 329,
+                lineNumber: 417,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/menu/page.tsx",
-        lineNumber: 325,
+        lineNumber: 415,
         columnNumber: 5
     }, this);
 }
@@ -1220,10 +1545,12 @@ const FLOCK_BIRDS = [
         bobFreq: 5.0
     }
 ];
-function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosphere = true, className = '' }) {
+function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosphere = true, fit = 'cover', scrollEvent, worldHeight = 360, tileHeight, skyFill = '#3fb8f5', className = '' }) {
     const [failedAssets, setFailedAssets] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
     const [elapsed, setElapsed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
     const [baseFrame, setBaseFrame] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    const tileRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const camXRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(0);
     const handleError = (key)=>{
         setFailedAssets((prev)=>({
                 ...prev,
@@ -1254,6 +1581,32 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
     }, [
         animateAtmosphere
     ]);
+    // Geser latar mengikuti kamera game (hanya mode 'tile'); diubah langsung pada elemen agar tanpa re-render
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (fit !== 'tile' || !scrollEvent) return;
+        const apply = ()=>{
+            const el = tileRef.current;
+            if (!el) return;
+            const scale = (tileHeight ?? el.clientHeight) / worldHeight;
+            el.style.backgroundPositionX = `${Math.round(-camXRef.current * scale)}px`;
+        };
+        const onCam = (e)=>{
+            camXRef.current = e.detail.x;
+            apply();
+        };
+        window.addEventListener(scrollEvent, onCam);
+        window.addEventListener('resize', apply);
+        apply();
+        return ()=>{
+            window.removeEventListener(scrollEvent, onCam);
+            window.removeEventListener('resize', apply);
+        };
+    }, [
+        fit,
+        scrollEvent,
+        worldHeight,
+        tileHeight
+    ]);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: `pointer-events-none absolute inset-0 select-none overflow-hidden ${className}`,
         "aria-hidden": "true",
@@ -1261,21 +1614,54 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "absolute inset-0",
                 style: {
-                    background: 'linear-gradient(180deg, #4fc3f7 0%, #81d4fa 52%, #b9f6ca 100%)'
+                    background: fit === 'tile' && tileHeight ? skyFill : 'linear-gradient(180deg, #4fc3f7 0%, #81d4fa 52%, #b9f6ca 100%)'
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 111,
+                lineNumber: 160,
                 columnNumber: 7
             }, this),
-            !bgFailed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+            !bgFailed && fit === 'cover' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
                 src: bgSrc,
                 alt: "",
                 onError: ()=>handleError(bgSrc),
                 className: "absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]"
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 121,
+                lineNumber: 172,
+                columnNumber: 9
+            }, this),
+            !bgFailed && fit === 'tile' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        ref: tileRef,
+                        className: "absolute inset-0",
+                        style: {
+                            backgroundImage: `url(${bgSrc})`,
+                            backgroundRepeat: 'repeat-x',
+                            backgroundSize: tileHeight ? `auto ${tileHeight}px` : 'auto 100%',
+                            backgroundPosition: tileHeight ? '0px 100%' : '0px 0px',
+                            imageRendering: 'pixelated'
+                        }
+                    }, void 0, false, {
+                        fileName: "[project]/components/SunnyLandBackground.tsx",
+                        lineNumber: 183,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                        src: bgSrc,
+                        alt: "",
+                        onError: ()=>handleError(bgSrc),
+                        className: "hidden"
+                    }, void 0, false, {
+                        fileName: "[project]/components/SunnyLandBackground.tsx",
+                        lineNumber: 195,
+                        columnNumber: 11
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/components/SunnyLandBackground.tsx",
+                lineNumber: 182,
                 columnNumber: 9
             }, this),
             MOVING_CLOUDS.map((cloud)=>{
@@ -1292,12 +1678,12 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                     },
                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelCloud, {}, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 145,
+                        lineNumber: 215,
                         columnNumber: 13
                     }, this)
                 }, cloud.id, false, {
                     fileName: "[project]/components/SunnyLandBackground.tsx",
-                    lineNumber: 133,
+                    lineNumber: 203,
                     columnNumber: 11
                 }, this);
             }),
@@ -1328,18 +1714,18 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 172,
+                        lineNumber: 242,
                         columnNumber: 17
                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(PixelBirdFallback, {
                         frame: frame
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 184,
+                        lineNumber: 254,
                         columnNumber: 17
                     }, this)
                 }, bird.id, false, {
                     fileName: "[project]/components/SunnyLandBackground.tsx",
-                    lineNumber: 158,
+                    lineNumber: 228,
                     columnNumber: 13
                 }, this);
             }),
@@ -1350,7 +1736,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 className: "hidden"
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 192,
+                lineNumber: 262,
                 columnNumber: 9
             }, this),
             bgFailed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1367,7 +1753,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 203,
+                        lineNumber: 273,
                         columnNumber: 11
                     }, this),
                     !skyOnly && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1381,7 +1767,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                                 }
                             }, void 0, false, {
                                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                                lineNumber: 216,
+                                lineNumber: 286,
                                 columnNumber: 15
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1393,25 +1779,25 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                                 }
                             }, void 0, false, {
                                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                                lineNumber: 220,
+                                lineNumber: 290,
                                 columnNumber: 15
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 215,
+                        lineNumber: 285,
                         columnNumber: 13
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 202,
+                lineNumber: 272,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/SunnyLandBackground.tsx",
-        lineNumber: 106,
+        lineNumber: 155,
         columnNumber: 5
     }, this);
 }
@@ -1435,7 +1821,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 244,
+                lineNumber: 314,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1449,7 +1835,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 245,
+                lineNumber: 315,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1463,7 +1849,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 247,
+                lineNumber: 317,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1477,7 +1863,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 248,
+                lineNumber: 318,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1491,7 +1877,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 249,
+                lineNumber: 319,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1505,7 +1891,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 250,
+                lineNumber: 320,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1519,13 +1905,13 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 251,
+                lineNumber: 321,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/SunnyLandBackground.tsx",
-        lineNumber: 235,
+        lineNumber: 305,
         columnNumber: 5
     }, this);
 }
@@ -1550,7 +1936,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 262,
+                lineNumber: 332,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1564,7 +1950,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                 }
             }, void 0, false, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 264,
+                lineNumber: 334,
                 columnNumber: 7
             }, this),
             wingUp ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1580,7 +1966,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 268,
+                        lineNumber: 338,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1594,13 +1980,13 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 269,
+                        lineNumber: 339,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 267,
+                lineNumber: 337,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
                 children: [
@@ -1615,7 +2001,7 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 273,
+                        lineNumber: 343,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1629,19 +2015,19 @@ function SunnyLandBackground({ variant = 'title', skyOnly = false, animateAtmosp
                         }
                     }, void 0, false, {
                         fileName: "[project]/components/SunnyLandBackground.tsx",
-                        lineNumber: 274,
+                        lineNumber: 344,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/components/SunnyLandBackground.tsx",
-                lineNumber: 272,
+                lineNumber: 342,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/components/SunnyLandBackground.tsx",
-        lineNumber: 260,
+        lineNumber: 330,
         columnNumber: 5
     }, this);
 }

@@ -13,7 +13,23 @@ export const EVT = {
   attack: 'game_attack',
   setPaused: 'game_set_paused', // detail: boolean
   battleAnswer: 'game_battle_answer', // detail: { idx:number; correct:boolean; defeated:boolean }
+  camera: 'game_camera', // Kaboom -> latar DOM; detail: { x:number } = tepi kiri area TERLIHAT (px dunia)
+  view: 'game_view', // React -> Kaboom; detail: { w:number } = lebar area terlihat (px logis)
 } as const;
+
+/** resolusi logis game: tinggi tetap, lebar menyesuaikan rasio layar (minimal GAME_W) */
+export const GAME_W = 480;
+export const GAME_H = 360;
+/** lebar kanvas logis TETAP (cukup untuk layar hingga rasio ~2.67:1); bagian yang terlihat ditentukan ukuran kontainer */
+export const GAME_VIEW_W = 960;
+/**
+ * Lebar logis minimum yang harus terlihat = lebar satu RUANG (layar). Dunia dibagi ruang selebar ini;
+ * kamera TIDAK mengikuti pemain, hanya berpindah ruang saat pemain melewati tepi ruang.
+ */
+export const MIN_VIEW_W = 480;
+
+/** ukuran tombol kontrol sentuh (px) menurut lebar layar - dipakai TouchControls & page.tsx untuk tinggi panel kontrol */
+export const touchBtnSize = (vw: number) => Math.max(44, Math.min(60, Math.floor(vw / 7)));
 
 export const MAX_HP = 5;
 /** jumlah slot serpihan memori yang ditempatkan di dunia (lihat FRAG_SLOTS di kaboomGame.ts) */
@@ -47,20 +63,20 @@ export interface MonsterConfig {
 
 export const MONSTERS: MonsterConfig[] = [
   {
-    id: 1, name: 'Semak Batu', sheet: 'monster_1_semak_batu_sheet.png', frameSize: 48, scale: 1.25, x: 1000, weight: 200,
+    id: 1, name: 'Semak Batu', sheet: 'monster_1_semak_batu_sheet.png', frameSize: 48, scale: 1.25, x: 860, weight: 200,
     questions: [
       Q('m1q1', 'Planet yang paling dekat dengan Matahari adalah...', ['Merkurius', 'Venus', 'Bumi', 'Mars'], 0),
     ],
   },
   {
-    id: 2, name: 'Penjaga Lumut', sheet: 'monster_2_penjaga_lumut_sheet.png', frameSize: 64, scale: 1.5, x: 1800, weight: 400,
+    id: 2, name: 'Penjaga Lumut', sheet: 'monster_2_penjaga_lumut_sheet.png', frameSize: 64, scale: 1.5, x: 1760, weight: 400,
     questions: [
       Q('m2q1', 'Hasil dari 12 x 8 adalah...', ['86', '96', '108', '98'], 1),
       Q('m2q2', 'Ibu kota negara Jepang adalah...', ['Osaka', 'Kyoto', 'Nagoya', 'Tokyo'], 3),
     ],
   },
   {
-    id: 3, name: 'Raksasa Batu', sheet: 'monster_3_raksasa_batu_sheet.png', frameSize: 96, scale: 1.75, x: 2550, weight: 800,
+    id: 3, name: 'Raksasa Batu', sheet: 'monster_3_raksasa_batu_sheet.png', frameSize: 96, scale: 1.75, x: 2640, weight: 800,
     questions: [
       Q('m3q1', 'Hewan yang dijuluki "Raja Hutan" adalah...', ['Harimau', 'Singa', 'Gajah', 'Beruang'], 1),
       Q('m3q2', 'Proses tumbuhan membuat makanan dengan bantuan cahaya matahari disebut...', ['Respirasi', 'Evaporasi', 'Fotosintesis', 'Transpirasi'], 2),

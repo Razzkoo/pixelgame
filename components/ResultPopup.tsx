@@ -78,19 +78,27 @@ function Row({ label, value, dim = false, strong = false }: { label: string; val
 
 export default function ResultPopup({ data, onRestart, onPickCharacter, onHome }: ResultPopupProps) {
   const win = data.status === 'win';
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const on = () => setNarrow(window.innerWidth < 480);
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  const btnScale = narrow ? 1.75 : 2;
   const b = data.breakdown;
   const total = useCountUp(b.total);
   const accent = win ? '#ffd600' : '#e53935';
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-3 sm:items-center"
-      style={{ background: 'rgba(0,0,0,0.8)' }}
+      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto sm:items-center"
+      style={{ background: 'rgba(0,0,0,0.8)', padding: 12 }}
       role="dialog"
       aria-modal="true"
       aria-label={win ? 'Hasil: Menang' : 'Hasil: Kalah'}
     >
-      <div style={{ width: '100%', maxWidth: 560, background: '#2d3550', border: `4px solid ${accent}`, boxShadow: '6px 6px 0 #141a2e' }}>
+      <div style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: '#2d3550', border: `4px solid ${accent}`, boxShadow: '6px 6px 0 #141a2e' }}>
         {/* header */}
         <div
           className="font-pixel text-center"
@@ -102,11 +110,11 @@ export default function ResultPopup({ data, onRestart, onPickCharacter, onHome }
           {win ? '★ MENANG! ★' : 'KALAH - DARAH HABIS'}
         </div>
 
-        <div className="grid gap-4 p-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2" style={{ padding: 16 }}>
           {/* kiri: syarat + statistik */}
           <div className="flex flex-col gap-3">
             <div style={{ background: '#141a2e', border: '2px solid #46527f', padding: 10 }}>
-              <p className="font-pixel mb-2" style={{ fontSize: 8, color: '#87ceeb' }}>SYARAT MENANG</p>
+              <p className="font-pixel" style={{ fontSize: 8, color: '#87ceeb', marginBottom: 8 }}>SYARAT MENANG</p>
               <ul className="flex flex-col gap-2">
                 <Check ok={data.conditions.allMonsters}>
                   Semua monster dikalahkan ({data.monstersDefeated}/{data.totalMonsters})
@@ -118,7 +126,7 @@ export default function ResultPopup({ data, onRestart, onPickCharacter, onHome }
             </div>
 
             <div style={{ background: '#141a2e', border: '2px solid #46527f', padding: 10 }}>
-              <p className="font-pixel mb-2" style={{ fontSize: 8, color: '#87ceeb' }}>STATISTIK</p>
+              <p className="font-pixel" style={{ fontSize: 8, color: '#87ceeb', marginBottom: 8 }}>STATISTIK</p>
               <div className="flex flex-col gap-1.5">
                 <Row label="Monster kalah" value={`${data.monstersDefeated}/${data.totalMonsters}`} />
                 <Row label="Serpihan memori" value={`${data.fragments}/${data.totalFragments}`} />
@@ -131,7 +139,7 @@ export default function ResultPopup({ data, onRestart, onPickCharacter, onHome }
 
           {/* kanan: rekap poin */}
           <div style={{ background: '#141a2e', border: '2px solid #46527f', padding: 10 }}>
-            <p className="font-pixel mb-2" style={{ fontSize: 8, color: '#87ceeb' }}>REKAP POIN</p>
+            <p className="font-pixel" style={{ fontSize: 8, color: '#87ceeb', marginBottom: 8 }}>REKAP POIN</p>
             <div className="flex flex-col gap-1.5">
               {MONSTERS.map((m, i) => (
                 <Row key={m.id} label={`${i === 2 ? 'Boss' : `Monster ${m.id}`}: ${m.name}`} value={`+${b.monsters[i] ?? 0}`} dim={!(b.monsters[i] > 0)} />
@@ -145,7 +153,7 @@ export default function ResultPopup({ data, onRestart, onPickCharacter, onHome }
               <Row label="TOTAL POIN" value={total.toString().padStart(4, '0')} strong />
             </div>
             {!win && (
-              <p className="font-pixel mt-3" style={{ fontSize: 7, color: '#94a3b8', lineHeight: 1.8 }}>
+              <p className="font-pixel" style={{ fontSize: 7, color: '#94a3b8', lineHeight: 1.8, marginTop: 12 }}>
                 Bonus darah &amp; waktu hanya diberikan saat menang.
               </p>
             )}
@@ -153,10 +161,10 @@ export default function ResultPopup({ data, onRestart, onPickCharacter, onHome }
         </div>
 
         {/* aksi */}
-        <div className="flex flex-wrap items-center justify-center gap-3 p-4 pt-0">
-          <PixelButton label="MAIN LAGI" color="green" onClick={onRestart} scale={2} />
-          <PixelButton label="PILIH KARAKTER" color="blue" onClick={onPickCharacter} scale={2} />
-          <PixelButton label="KE AWAL" color="red" onClick={onHome} scale={2} />
+        <div className="flex flex-wrap items-center justify-center gap-3" style={{ padding: '0 16px 16px' }}>
+          <PixelButton label="MAIN LAGI" color="green" onClick={onRestart} scale={btnScale} />
+          <PixelButton label="PILIH KARAKTER" color="blue" onClick={onPickCharacter} scale={btnScale} />
+          <PixelButton label="KE AWAL" color="red" onClick={onHome} scale={btnScale} />
         </div>
       </div>
     </div>

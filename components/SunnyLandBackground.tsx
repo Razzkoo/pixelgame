@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export type SunnyBgVariant = 'title' | 'menu' | 'game';
 
@@ -11,6 +11,26 @@ interface SunnyLandBackgroundProps {
   skyOnly?: boolean;
   /** Mengaktifkan animasi awan dan kawanan burung */
   animateAtmosphere?: boolean;
+  /**
+   * 'cover' (default): gambar menutupi seluruh area (halaman title/menu).
+   * 'tile': gambar di-fit ke TINGGI area lalu diulang ke kiri-kanan (penuh tanpa sisi kosong).
+   *         Cocok untuk halaman game karena skalanya sama dengan kanvas Kaboom (tinggi logis 360).
+   */
+  fit?: 'cover' | 'tile';
+  /**
+   * Nama event window yang membawa posisi kamera ({ detail: { x } } = tepi kiri kamera, px dunia).
+   * Dipakai bersama fit="tile" agar latar ikut bergeser (lihat EVT.camera di lib/gameData.ts).
+   */
+  scrollEvent?: string;
+  /** Tinggi dunia logis game (default 360) untuk menghitung skala geser latar */
+  worldHeight?: number;
+  /**
+   * Mode 'tile': tinggi gambar latar dalam px (default = tinggi area). Bila lebih kecil dari area, gambar menempel di DASAR
+   * dan bagian atasnya diisi `skyFill` (langit) - dipakai pada layar portrait agar stage tidak menyusut/terpotong.
+   */
+  tileHeight?: number;
+  /** Warna langit pengisi di atas gambar (mode tile + tileHeight). Default sama dengan pita langit teratas latar. */
+  skyFill?: string;
   className?: string;
 }
 
@@ -63,11 +83,18 @@ export default function SunnyLandBackground({
   variant = 'title',
   skyOnly = false,
   animateAtmosphere = true,
+  fit = 'cover',
+  scrollEvent,
+  worldHeight = 360,
+  tileHeight,
+  skyFill = '#3fb8f5',
   className = '',
 }: SunnyLandBackgroundProps) {
   const [failedAssets, setFailedAssets] = useState<Record<string, boolean>>({});
   const [elapsed, setElapsed] = useState(0);
   const [baseFrame, setBaseFrame] = useState(0);
+  const tileRef = useRef<HTMLDivElement>(null);
+  const camXRef = useRef(0);
 
   const handleError = (key: string) => {
     setFailedAssets((prev) => ({ ...prev, [key]: true }));
@@ -102,6 +129,28 @@ export default function SunnyLandBackground({
     return () => cancelAnimationFrame(rafId);
   }, [animateAtmosphere]);
 
+  // Geser latar mengikuti kamera game (hanya mode 'tile'); diubah langsung pada elemen agar tanpa re-render
+  useEffect(() => {
+    if (fit !== 'tile' || !scrollEvent) return;
+    const apply = () => {
+      const el = tileRef.current;
+      if (!el) return;
+      const scale = (tileHeight ?? el.clientHeight) / worldHeight;
+      el.style.backgroundPositionX = `${Math.round(-camXRef.current * scale)}px`;
+    };
+    const onCam = (e: Event) => {
+      camXRef.current = (e as CustomEvent<{ x: number }>).detail.x;
+      apply();
+    };
+    window.addEventListener(scrollEvent, onCam);
+    window.addEventListener('resize', apply);
+    apply();
+    return () => {
+      window.removeEventListener(scrollEvent, onCam);
+      window.removeEventListener('resize', apply);
+    };
+  }, [fit, scrollEvent, worldHeight, tileHeight]);
+
   return (
     <div
       className={`pointer-events-none absolute inset-0 select-none overflow-hidden ${className}`}
@@ -112,18 +161,39 @@ export default function SunnyLandBackground({
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, #4fc3f7 0%, #81d4fa 52%, #b9f6ca 100%)',
+            fit === 'tile' && tileHeight
+              ? skyFill
+              : 'linear-gradient(180deg, #4fc3f7 0%, #81d4fa 52%, #b9f6ca 100%)',
         }}
       />
 
       {/* Latar utama Sunny Land sesuai halaman */}
-      {!bgFailed && (
+      {!bgFailed && fit === 'cover' && (
         <img
           src={bgSrc}
           alt=""
           onError={() => handleError(bgSrc)}
           className="absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]"
         />
+      )}
+
+      {/* Mode tile: tinggi = tinggi area, diulang horizontal -> penuh kiri & kanan, skala sama dengan kanvas game */}
+      {!bgFailed && fit === 'tile' && (
+        <>
+          <div
+            ref={tileRef}
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `url(${bgSrc})`,
+              backgroundRepeat: 'repeat-x',
+              backgroundSize: tileHeight ? `auto ${tileHeight}px` : 'auto 100%',
+              backgroundPosition: tileHeight ? '0px 100%' : '0px 0px',
+              imageRendering: 'pixelated',
+            }}
+          />
+          {/* probe untuk mendeteksi gambar latar gagal dimuat */}
+          <img src={bgSrc} alt="" onError={() => handleError(bgSrc)} className="hidden" />
+        </>
       )}
 
       {/* Lapisan Awan Pixel Bergerak */}

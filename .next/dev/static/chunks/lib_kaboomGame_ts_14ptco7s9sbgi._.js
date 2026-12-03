@@ -3,10 +3,6 @@
 "use strict";
 
 __turbopack_context__.s([
-    "GAME_H",
-    ()=>GAME_H,
-    "GAME_W",
-    ()=>GAME_W,
     "initKaboomGame",
     ()=>initKaboomGame
 ]);
@@ -41,11 +37,12 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$a
 ;
 ;
 ;
-const GAME_W = 480;
-const GAME_H = 360;
-const W = GAME_W;
-const H = GAME_H;
-const WORLD_W = 2800;
+// ── KONFIGURASI DUNIA ─────────────────────────────────────────
+const H = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["GAME_H"];
+/** true -> kanvas transparan; latar (langit, awan bergerak, burung, bukit, tanah) dirender komponen SunnyLandBackground */ const TRANSPARENT_CANVAS = true;
+const WORLD_W = 2880; // 6 ruang x 480
+const ROOM_W = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MIN_VIEW_W"]; // lebar satu ruang (layar)
+const ROOMS = Math.ceil(WORLD_W / ROOM_W);
 const GROUND_Y = 296; // garis tanah pada game_bg.png (480x360)
 const DEBUG_HITBOX = false; // true -> tampilkan kotak hitbox (atau set window.__MEMORI_DEBUG__ = true)
 const ATTACK_COOLDOWN = 0.4;
@@ -89,22 +86,22 @@ const GEM_ANIMS = [
 // Platform satu arah (y = permukaan atas)
 const PLATFORMS = [
     {
-        x: 470,
+        x: 540,
         y: 210,
         w: 120
     },
     {
-        x: 1100,
+        x: 1010,
         y: 210,
         w: 120
     },
     {
-        x: 1300,
+        x: 1180,
         y: 140,
-        w: 140
+        w: 130
     },
     {
-        x: 1900,
+        x: 1990,
         y: 210,
         w: 120
     }
@@ -112,35 +109,35 @@ const PLATFORMS = [
 // 8 serpihan memori (pusat gem). Serpihan terakhir sengaja di belakang Boss.
 const FRAG_SLOTS = [
     {
-        x: 230,
+        x: 170,
         y: GROUND_Y - 34
     },
     {
-        x: 530,
+        x: 600,
         y: 210 - 26
     },
     {
-        x: 840,
+        x: 720,
         y: GROUND_Y - 34
     },
     {
-        x: 1160,
+        x: 1070,
         y: 210 - 26
     },
     {
-        x: 1370,
+        x: 1245,
         y: 140 - 26
     },
     {
-        x: 1480,
+        x: 1350,
         y: GROUND_Y - 34
     },
     {
-        x: 1960,
+        x: 2050,
         y: 210 - 26
     },
     {
-        x: 2700,
+        x: 2810,
         y: GROUND_Y - 34
     }
 ];
@@ -177,23 +174,23 @@ const OBSTACLE_TYPES = {
 // Jumlah dibatasi (5) dengan jarak aman
 const OBSTACLES = [
     {
-        x: 380,
+        x: 330,
         t: 'rock'
     },
     {
-        x: 700,
+        x: 600,
         t: 'thorn'
     },
     {
-        x: 1330,
+        x: 1050,
         t: 'log'
     },
     {
-        x: 1580,
+        x: 1480,
         t: 'thorn'
     },
     {
-        x: 2100,
+        x: 2330,
         t: 'rock'
     }
 ];
@@ -223,7 +220,11 @@ const OBSTACLES = [
         });
     });
 }
-async function initKaboomGame(canvas, character, cb) {
+async function initKaboomGame(canvas, character, cb, opts) {
+    // Kanvas logis berlebar tetap (GAME_VIEW_W); yang terlihat hanya bagian tengah sesuai ukuran kontainer.
+    // visW = lebar area terlihat (px logis), diperbarui lewat event EVT.view saat layar diputar / diubah ukurannya.
+    const W = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["GAME_VIEW_W"];
+    let visW = Math.min(W, Math.max(200, Number(opts?.visibleW) || __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["GAME_W"]));
     const stats = STATS[character.id] ?? KAI;
     const frags = __TURBOPACK__imported__module__$5b$project$5d2f$contexts$2f$GameContext$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MEMORY_FRAGMENTS"].slice(0, Math.min(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["FRAGMENT_SLOTS"], FRAG_SLOTS.length));
     validateLayout();
@@ -257,14 +258,21 @@ async function initKaboomGame(canvas, character, cb) {
         scale: 1,
         pixelDensity: 1,
         crisp: true,
-        background: [
-            110,
-            198,
-            255
-        ],
+        background: ("TURBOPACK compile-time truthy", 1) ? [
+            0,
+            0,
+            0,
+            0
+        ] : "TURBOPACK unreachable",
         global: false,
         debug: false
     });
+    // Kanvas transparan hanya bila konteks WebGL mendukung alpha. Jika tidak, Kaboom menggambar latarnya sendiri.
+    const glCtx = canvas.getContext('webgl');
+    const transparent = TRANSPARENT_CANVAS && !!glCtx && glCtx.getContextAttributes()?.alpha !== false;
+    if (transparent) k.setBackground?.(k.rgb(0, 0, 0), 0);
+    else k.setBackground?.(k.rgb(110, 198, 255), 1);
+    console.info(`[Memori] game siap: viewW=${W}, transparan=${transparent}, bg=${bgUrl ?? 'tidak ada'}`);
     if (DEBUG_HITBOX || window.__MEMORI_DEBUG__) k.debug.inspect = true;
     // ── ASET ────────────────────────────────────────────────────
     if (bgUrl) k.loadSprite('bg', bgUrl);
@@ -385,6 +393,10 @@ async function initKaboomGame(canvas, character, cb) {
         k.debug.paused = externalPause;
     };
     const onAnswer = (e)=>answerHandler?.(e.detail);
+    const onView = (e)=>{
+        const v = Number(e.detail?.w);
+        if (Number.isFinite(v) && v > 100) visW = Math.min(W, v);
+    };
     // klik kiri mouse pada KANVAS = serang (klik pada popup/tombol UI ada di luar kanvas, jadi tidak memicu)
     const onPointerDown = (e)=>{
         if (e.pointerType === 'mouse' && e.button === 0) {
@@ -399,6 +411,7 @@ async function initKaboomGame(canvas, character, cb) {
     window.addEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].attack, onAttack);
     window.addEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].setPaused, onPause);
     window.addEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].battleAnswer, onAnswer);
+    window.addEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].view, onView);
     canvas.addEventListener('pointerdown', onPointerDown);
     // ── SCENE ───────────────────────────────────────────────────
     k.scene('main', ()=>{
@@ -415,15 +428,19 @@ async function initKaboomGame(canvas, character, cb) {
         let prevY = GROUND_Y;
         let rising = false;
         let falling = false;
+        let lastCamX = -1;
+        let lastVisW = -1;
         // ── LATAR ─────────────────────────────────────────────────
-        if (bgUrl) {
-            for(let i = 0; i * W < WORLD_W; i++){
+        if (transparent) {
+        // latar dirender oleh <SunnyLandBackground fit="tile" scrollEvent="game_camera"> di belakang kanvas
+        } else if (bgUrl) {
+            for(let i = 0; i * __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["GAME_W"] < WORLD_W; i++){
                 k.add([
                     k.sprite('bg', {
-                        width: W,
+                        width: __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["GAME_W"],
                         height: H
                     }),
-                    k.pos(i * W, 0),
+                    k.pos(i * __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["GAME_W"], 0),
                     k.z(-100)
                 ]);
             }
@@ -630,26 +647,33 @@ async function initKaboomGame(canvas, character, cb) {
             'up',
             'w'
         ].forEach((key)=>k.onKeyPress(key, tryJump));
+        // efek tebasan: fx_slash_sheet.png (3 frame 48x48). Busur membuka ke arah pemain; diayun sambil memutar
         const spawnSlash = ()=>{
             const f = facing;
+            const px = ()=>player.pos.x + f * 46;
+            const py = ()=>player.pos.y - 34;
             if (fxUrl) {
+                const born = k.time();
                 const fx = k.add([
                     k.sprite('fx', {
                         anim: 'slash'
                     }),
-                    k.pos(player.pos.x + f * 36, player.pos.y - 30),
+                    k.pos(px(), py()),
                     k.anchor('center'),
-                    k.scale(1.7),
+                    k.scale(2.1),
+                    k.rotate(f * -32),
                     k.z(20),
                     k.opacity(1),
-                    k.lifespan(0.24, {
-                        fade: 0.08
+                    k.lifespan(0.26, {
+                        fade: 0.1
                     })
                 ]);
                 fx.flipX = f < 0;
                 fx.onUpdate(()=>{
-                    fx.pos.x = player.pos.x + f * 36;
-                    fx.pos.y = player.pos.y - 30;
+                    const t = Math.min(1, (k.time() - born) / 0.22);
+                    fx.pos.x = px();
+                    fx.pos.y = py();
+                    fx.angle = f * (-32 + 64 * t); // ayunan dari atas ke bawah
                 });
             } else {
                 for(let i = 0; i < 3; i++){
@@ -667,6 +691,24 @@ async function initKaboomGame(canvas, character, cb) {
                     ]);
                 }
             }
+        };
+        // percikan saat tebasan mengenai monster (frame ke-3 fx_slash_sheet)
+        const spawnSpark = (m)=>{
+            if (!fxUrl) return;
+            const info = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MONSTERS"][m.idx];
+            k.add([
+                k.sprite('fx', {
+                    frame: 2
+                }),
+                k.pos(m.pos.x - facing * info.frameSize * info.scale * 0.35, m.pos.y - info.frameSize * info.scale * 0.5),
+                k.anchor('center'),
+                k.scale(1.6),
+                k.z(21),
+                k.opacity(1),
+                k.lifespan(0.3, {
+                    fade: 0.22
+                })
+            ]);
         };
         const startBattle = (idx)=>{
             mode = 'asking';
@@ -695,6 +737,7 @@ async function initKaboomGame(canvas, character, cb) {
                 const dx = (m.pos.x - player.pos.x) * facing; // positif = di depan pemain
                 const halfW = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MONSTERS"][m.idx].frameSize * __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MONSTERS"][m.idx].scale / 2;
                 if (dx > 0 && dx < halfW + ATTACK_REACH_EXTRA && Math.abs(m.pos.y - player.pos.y) < 60) {
+                    spawnSpark(m);
                     startBattle(m.idx);
                     break;
                 }
@@ -792,7 +835,20 @@ async function initKaboomGame(canvas, character, cb) {
             falling = player.pos.y > prevY + 0.01;
             rising = player.pos.y < prevY - 0.01;
             prevY = player.pos.y;
-            k.camPos(Math.min(Math.max(player.pos.x, W / 2), WORLD_W - W / 2), H / 2);
+            // KAMERA PER RUANG: layar diam saat pemain berjalan (benda lain tidak ikut bergeser);
+            // kamera hanya berpindah ke ruang berikutnya ketika pemain melewati tepi ruang.
+            const room = Math.min(ROOMS - 1, Math.max(0, Math.floor(player.pos.x / ROOM_W)));
+            const camX = room * ROOM_W + ROOM_W / 2;
+            k.camPos(camX, H / 2);
+            if (camX !== lastCamX || visW !== lastVisW) {
+                lastCamX = camX;
+                lastVisW = visW;
+                window.dispatchEvent(new CustomEvent(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].camera, {
+                    detail: {
+                        x: camX - visW / 2
+                    }
+                }));
+            }
             if (mode === 'over') {
                 player.opacity = 1;
                 return;
@@ -812,6 +868,10 @@ async function initKaboomGame(canvas, character, cb) {
             player.move(vx, 0);
             if (dir !== 0 && !knocked && !attacking) facing = dir;
             player.flipX = facing < 0;
+            // peregangan singkat saat menebas (tidak ada frame serang pada sheet karakter)
+            const atkProgress = attacking ? 1 - (attackUntil - now) / ATTACK_ACTIVE : 1;
+            const pulse = attacking ? Math.sin(Math.min(1, atkProgress * 1.6) * Math.PI) : 0;
+            player.scale = k.vec2(2 * (1 + 0.16 * pulse), 2 * (1 - 0.1 * pulse));
             const grounded = player.isGrounded();
             const want = !grounded ? falling ? 'jumpFall' : 'jumpUp' : dir !== 0 && !attacking ? 'walk' : 'idle';
             if (player.curAnim() !== want) player.play(want);
@@ -829,6 +889,7 @@ async function initKaboomGame(canvas, character, cb) {
         window.removeEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].attack, onAttack);
         window.removeEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].setPaused, onPause);
         window.removeEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].battleAnswer, onAnswer);
+        window.removeEventListener(__TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$gameData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EVT"].view, onView);
         canvas.removeEventListener('pointerdown', onPointerDown);
         try {
             k.quit?.();

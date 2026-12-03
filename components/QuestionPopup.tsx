@@ -66,6 +66,7 @@ export default function QuestionPopup({
   const [verdict, setVerdict] = useState<Verdict>(null);
   const [remaining, setRemaining] = useState(REVEAL_MS);
   const [vw, setVw] = useState(1024);
+  const [vh, setVh] = useState(768);
 
   const answered = useRef(false);
   const pickStart = useRef(0);
@@ -74,16 +75,20 @@ export default function QuestionPopup({
 
   // ── UKURAN LAYAR ────────────────────────────────────────────
   useEffect(() => {
-    const on = () => setVw(window.innerWidth);
+    const on = () => {
+      setVw(window.innerWidth);
+      setVh(window.innerHeight);
+    };
     on();
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
   }, []);
 
   const wide = vw >= 640;
-  const scale = wide ? 3 : 2;
+  // layar lebar & tinggi cukup: kartu 3x; landscape ponsel (pendek) atau portrait: kartu 2x
+  const scale = wide && vh >= 560 ? 3 : 2;
   const cols = wide ? 4 : 2;
-  const gap = wide ? 14 : 10;
+  const gap = scale === 3 ? 14 : 10;
   const cardW = ART_W * scale;
   const cardH = ART_H * scale;
   const rows = Math.ceil(4 / cols);
@@ -205,8 +210,8 @@ export default function QuestionPopup({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto p-3 sm:items-center"
-      style={{ background: 'rgba(0,0,0,0.78)' }}
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto sm:items-center"
+      style={{ background: 'rgba(0,0,0,0.78)', padding: 12 }}
       role="dialog"
       aria-modal="true"
       aria-label={`Soal ${questionNo} dari ${questionTotal}`}
@@ -214,7 +219,8 @@ export default function QuestionPopup({
       <div
         className="w-full"
         style={{
-          maxWidth: Math.max(areaW + 48, 360),
+          maxWidth: Math.min(Math.max(areaW + 48, 340), Math.max(280, vw - 24)),
+          margin: '0 auto',
           background: '#2d3550',
           border: '4px solid #ffd600',
           boxShadow: '6px 6px 0 #141a2e',
@@ -222,7 +228,7 @@ export default function QuestionPopup({
         }}
       >
         {/* header */}
-        <div className="mb-3 flex items-center gap-3">
+        <div className="flex items-center gap-3" style={{ marginBottom: 12 }}>
           <div
             aria-hidden
             style={{
@@ -248,21 +254,21 @@ export default function QuestionPopup({
 
         {/* soal */}
         <div style={{ background: '#141a2e', border: '2px solid #46527f', padding: 12, minHeight: 64 }}>
-          <p className="font-pixel" style={{ fontSize: wide ? 11 : 9, color: '#fff', lineHeight: 1.9 }}>
+          <p className="font-pixel" style={{ fontSize: scale >= 3 ? 11 : 9, color: '#fff', lineHeight: 1.9 }}>
             {question.text}
           </p>
         </div>
 
         {/* status + timer */}
-        <p className="font-pixel mt-3 text-center" style={{ fontSize: 9, color: statusColor }} aria-live="polite">
+        <p className="font-pixel text-center" style={{ fontSize: 9, color: statusColor, marginTop: 12 }} aria-live="polite">
           {status}
         </p>
-        <div className="mx-auto mt-2 mb-4" style={{ width: areaW, maxWidth: '100%', height: 8, background: '#0a0d18', border: '2px solid #46527f' }}>
+        <div style={{ margin: '8px auto 16px', width: areaW, maxWidth: '100%', height: 8, background: '#0a0d18', border: '2px solid #46527f' }}>
           <div style={{ width: `${pct}%`, height: '100%', background: barColor, transition: 'width 100ms linear' }} />
         </div>
 
         {/* kartu */}
-        <div className="relative mx-auto" style={{ width: areaW, height: areaH, maxWidth: '100%' }}>
+        <div className="relative" style={{ margin: '0 auto', width: areaW, height: areaH, maxWidth: '100%' }}>
           {[0, 1, 2, 3].map((id) => {
             const pos = slotPos(slotOf(id));
             const isSel = selected === id;
@@ -309,8 +315,8 @@ export default function QuestionPopup({
                     <div
                       className="font-pixel absolute flex items-center justify-center text-center"
                       style={{
-                        left: 8 * scale, top: 22 * scale, width: (ART_W - 16) * scale, height: 32 * scale,
-                        fontSize: wide ? 9 : 7, lineHeight: 1.5, color: '#3a2a00', wordBreak: 'break-word', overflow: 'hidden',
+                        left: 5 * scale, top: 22 * scale, width: (ART_W - 10) * scale, height: 32 * scale,
+                        fontSize: scale >= 3 ? 9 : 6, lineHeight: 1.5, color: '#3a2a00', wordBreak: 'break-word', overflow: 'hidden',
                       }}
                     >
                       {question.options[id]}

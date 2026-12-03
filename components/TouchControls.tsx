@@ -2,13 +2,15 @@
 
 /**
  * components/TouchControls.tsx
- * D-pad + tombol aksi (LONCAT & SERANG) untuk mobile / layar sentuh.
- * Memakai aset UI kit memori_pack_v2 dengan fallback bila gambar gagal dimuat.
- * Mengirim event pada `window` yang didengarkan oleh lib/kaboomGame.ts:
- *   game_left, game_right, game_stop_h, game_jump, game_attack
+ * D-pad + tombol aksi (SERANG & LONCAT) untuk layar sentuh. RESPONSIF:
+ *  - ukuran tombol menyesuaikan lebar layar (tidak terpotong di ponsel kecil)
+ *  - diposisikan `absolute` di dasar area game (di panel kontrol bawah saat portrait, melayang di atas kanvas saat landscape)
+ *  - `active={false}` -> disembunyikan & semua gerak dihentikan (saat popup soal / jeda / hasil)
+ * Event window: game_left, game_right, game_stop_h, game_jump, game_attack (didengarkan lib/kaboomGame.ts).
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { touchBtnSize } from '@/lib/gameData';
 
 function dispatch(name: string) {
   if (typeof window !== 'undefined') {
@@ -19,7 +21,7 @@ function dispatch(name: string) {
 interface TouchControlsProps {
   /** Tampilkan juga di desktop (untuk testing) */
   forceShow?: boolean;
-  /** false -> kontrol disembunyikan & semua gerak dihentikan (saat popup soal / jeda / hasil) */
+  /** false -> kontrol disembunyikan & semua gerak dihentikan */
   active?: boolean;
 }
 
@@ -28,24 +30,13 @@ interface PadButtonProps {
   pressedSrc: string;
   fallbackLabel: string;
   ariaLabel: string;
-  width: number;
-  height: number;
+  size: number;
   disabled?: boolean;
   onPressStart?: () => void;
   onPressEnd?: () => void;
 }
 
-function PixelPadButton({
-  normalSrc,
-  pressedSrc,
-  fallbackLabel,
-  ariaLabel,
-  width,
-  height,
-  disabled = false,
-  onPressStart,
-  onPressEnd,
-}: PadButtonProps) {
+function PixelPadButton({ normalSrc, pressedSrc, fallbackLabel, ariaLabel, size, disabled = false, onPressStart, onPressEnd }: PadButtonProps) {
   const [pressed, setPressed] = useState(false);
   const [failedSrc, setFailedSrc] = useState<Record<string, boolean>>({});
 
@@ -80,7 +71,7 @@ function PixelPadButton({
       className={`relative flex items-center justify-center select-none transition-transform duration-75 ${
         disabled ? 'cursor-default opacity-45' : 'cursor-pointer active:scale-95'
       }`}
-      style={{ width, height, imageRendering: 'pixelated' }}
+      style={{ width: size, height: size, imageRendering: 'pixelated', touchAction: 'none', padding: 0, border: 0, background: 'transparent' }}
     >
       {!imgFailed ? (
         <img
@@ -106,6 +97,20 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
   const [jumpBtnFailed, setJumpBtnFailed] = useState(false);
   const [atkPressed, setAtkPressed] = useState(false);
   const [atkBtnFailed, setAtkBtnFailed] = useState(false);
+  const [vw, setVw] = useState(390);
+
+  useEffect(() => {
+    const on = () => setVw(window.innerWidth);
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+
+  // ukuran tombol: 44 px (ponsel kecil) .. 60 px (tablet); lebar total selalu muat di layar
+  const btn = touchBtnSize(vw);
+  const atk = btn + 8;
+  const jumpW = Math.round(btn * 1.5);
+  const showControls = forceShow || vw < 768;
 
   const startLeft = useCallback(() => {
     if (leftRef.current) return;
@@ -170,38 +175,37 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
     }
   }, [active]);
 
-  const jumpBtnSrc = jumpPressed
-    ? '/ui/elements/btn_green_pressed.png'
-    : '/ui/elements/btn_green_normal.png';
+  if (!showControls) return null;
+
+  const jumpBtnSrc = jumpPressed ? '/ui/elements/btn_green_pressed.png' : '/ui/elements/btn_green_normal.png';
 
   return (
     <div
-      className={`${forceShow ? 'flex' : 'flex md:hidden'} pointer-events-none fixed right-0 bottom-0 left-0 z-50 items-end justify-between px-4 pt-2 pb-4`}
+      className="pointer-events-none absolute right-0 bottom-0 left-0 z-50 flex items-end justify-between"
       style={{
-        background: 'linear-gradient(transparent, rgba(0,0,0,0.38))',
+        padding: '8px 10px calc(12px + env(safe-area-inset-bottom, 0px))',
+        background: 'linear-gradient(transparent, rgba(0,0,0,0.35))',
         visibility: active ? 'visible' : 'hidden',
       }}
     >
       {/* ── D-PAD KIRI ── */}
-      <div className="pointer-events-auto flex items-center gap-1.5">
+      <div className="pointer-events-auto flex items-center" style={{ gap: 4 }}>
         <PixelPadButton
           normalSrc="/ui/elements/dpad_left_normal.png"
           pressedSrc="/ui/elements/dpad_left_pressed.png"
           fallbackLabel="◀"
           ariaLabel="Move Left"
-          width={56}
-          height={56}
+          size={btn}
           onPressStart={startLeft}
           onPressEnd={stopLeft}
         />
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col" style={{ gap: 4 }}>
           <PixelPadButton
             normalSrc="/ui/elements/dpad_up_normal.png"
             pressedSrc="/ui/elements/dpad_up_pressed.png"
             fallbackLabel="▲"
             ariaLabel="Jump"
-            width={56}
-            height={56}
+            size={btn}
             onPressStart={() => dispatch('game_jump')}
           />
           <PixelPadButton
@@ -209,8 +213,7 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
             pressedSrc="/ui/elements/dpad_down_pressed.png"
             fallbackLabel="▼"
             ariaLabel="Down (unused)"
-            width={56}
-            height={56}
+            size={btn}
             disabled
           />
         </div>
@@ -219,16 +222,14 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
           pressedSrc="/ui/elements/dpad_right_pressed.png"
           fallbackLabel="▶"
           ariaLabel="Move Right"
-          width={56}
-          height={56}
+          size={btn}
           onPressStart={startRight}
           onPressEnd={stopRight}
         />
       </div>
 
       {/* ── TOMBOL AKSI: SERANG (pedang) + LONCAT ── */}
-      <div className="pointer-events-auto flex items-end gap-3">
-        {/* SERANG - satu PNG: /ui/elements/btn_attack.png (efek tekan lewat CSS) */}
+      <div className="pointer-events-auto flex items-end" style={{ gap: 10 }}>
         <button
           type="button"
           onTouchStart={handleAtkDown}
@@ -238,8 +239,14 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
           onMouseUp={handleAtkUp}
           onMouseLeave={handleAtkUp}
           aria-label="Serang (pedang)"
-          className="relative flex h-16 w-16 cursor-pointer items-center justify-center select-none"
+          className="relative flex cursor-pointer items-center justify-center select-none"
           style={{
+            width: atk,
+            height: atk,
+            padding: 0,
+            border: 0,
+            background: 'transparent',
+            touchAction: 'none',
             imageRendering: 'pixelated',
             transform: atkPressed ? 'translateY(3px) scale(0.95)' : 'none',
             filter: atkPressed ? 'brightness(0.85)' : 'none',
@@ -255,13 +262,10 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
               className="h-full w-full object-contain [image-rendering:pixelated]"
             />
           ) : (
-            <span className="font-pixel flex h-full w-full items-center justify-center border-2 border-red-200 bg-red-600/90 text-[10px] text-white">
-              ⚔
-            </span>
+            <span className="font-pixel flex h-full w-full items-center justify-center border-2 border-red-200 bg-red-600/90 text-[10px] text-white">⚔</span>
           )}
         </button>
 
-        {/* LONCAT */}
         <button
           type="button"
           onTouchStart={handleJumpDown}
@@ -271,8 +275,8 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
           onMouseUp={handleJumpUp}
           onMouseLeave={handleJumpUp}
           aria-label="Jump (Action Button)"
-          className="relative flex h-16 w-20 cursor-pointer items-center justify-center select-none active:scale-95"
-          style={{ imageRendering: 'pixelated' }}
+          className="relative flex cursor-pointer items-center justify-center select-none active:scale-95"
+          style={{ width: jumpW, height: atk, padding: 0, border: 0, background: 'transparent', touchAction: 'none', imageRendering: 'pixelated' }}
         >
           {!jumpBtnFailed ? (
             <img
@@ -280,17 +284,12 @@ export default function TouchControls({ forceShow = false, active = true }: Touc
               alt="Jump"
               onError={() => setJumpBtnFailed(true)}
               draggable={false}
-              className="h-full w-full object-contain [image-rendering:pixelated]"
+              className="h-full w-full object-fill [image-rendering:pixelated]"
             />
           ) : (
-            <span className="font-pixel flex h-full w-full items-center justify-center border-2 border-emerald-200 bg-emerald-600/90 text-[10px] text-white">
-              JUMP
-            </span>
+            <span className="font-pixel flex h-full w-full items-center justify-center border-2 border-emerald-200 bg-emerald-600/90 text-[10px] text-white">JUMP</span>
           )}
-          <span
-            className="font-pixel pointer-events-none absolute text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.85)]"
-            style={{ fontSize: 8 }}
-          >
+          <span className="font-pixel pointer-events-none absolute text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.85)]" style={{ fontSize: 8 }}>
             JUMP
           </span>
         </button>
