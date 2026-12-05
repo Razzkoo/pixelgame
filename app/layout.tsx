@@ -11,9 +11,9 @@ const pressStart2P = Press_Start_2P({
 });
 
 export const metadata: Metadata = {
-  title: 'Memori & Ingatan - Pixel Game 2D',
+  title: 'RPG Card Game',
   description:
-    'A 2D pixel platformer game themed around memories. Collect memory fragments as you journey through Sunny Land.',
+    '2D pixel game with card battle mechanics.',
 };
 
 export default function RootLayout({

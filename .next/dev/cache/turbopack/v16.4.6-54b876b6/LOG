@@ -989,3 +989,26 @@ FAM | META SEQ | SST SEQ         | RANGE
     |          | 00000475 00000481 00000489 00000496 00000504 00000511 META DELETED
     |          | 00000461 00000470 00000482 00000490 00000495 00000503 00000512 META DELETED
     |          | 00000333 00000459 00000468 00000488 00000502 00000510 META DELETED
+Time 2026-12-05T14:42:29.5549572Z
+Commit 00000526 2786 keys in 9ms 687µs 500ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000524 | 00000523 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
+  1 | 00000525 | 00000522 SST    | [==================================================================================================] | 003c04217124aa29-fffb02da83158c4c (1 MiB, fresh, 1177055 bytes, 2642 entries, 0 tombstones)
+  2 | 00000526 | 00000521 SST    | [==================================================================================================] | 003c04217124aa29-febed55b989f543e (0 MiB, fresh, 73481 bytes, 143 entries, 0 tombstones)
+  0 | 00000528 | Compaction:
+  0 | 00000528 | MERGE (1 keys):
+  0 | 00000528 | 00000471 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000528 | 00000479 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000528 | 00000486 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000528 | 00000493 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000528 | 00000500 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000528 | 00000508 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000528 | 00000523 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000528 | 00000527 OUTPUT |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (compacted)
+Time 2026-12-05T14:42:29.5933379Z
+Commit 00000529 1 keys in 7ms 416µs 900ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000528 | 00000527 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, compacted, 38 bytes, 1 entries, 0 tombstones)
+  0 | 00000528 | 00000471 00000479 00000486 00000493 00000500 00000508 00000523 OBSOLETE SST
+    |          | 00000471 00000479 00000486 00000493 00000500 00000508 00000523 SST DELETED
+    |          | 00000473 00000480 00000487 00000494 00000501 00000509 00000524 META DELETED

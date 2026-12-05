@@ -1,3 +1,2 @@
-{"timestamp":"00:00:03.350","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:05.277","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:17:27.076","source":"Browser","level":"INFO","message":"[Memori] game siap: viewW=960, transparan=true, bg=/tilesets/backgrounds/game_bg.png"}
+{"timestamp":"00:00:06.810","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:20.763","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
