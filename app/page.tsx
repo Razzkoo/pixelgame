@@ -2,21 +2,25 @@
 
 /**
  * app/page.tsx  —  PAGE 1: Landing / Index
- * Popup selamat datang memakai gambar /ui/popups/popup_welcome.png (240x162 px seni, dari memori_pack_v2).
- * Tombol "Mulai Petualangan" sudah ter-bake di gambar, jadi cukup diberi area klik transparan
- * tepat di atasnya. Bila gambar gagal dimuat, tampil panel CSS cadangan seperti versi sebelumnya.
+ * Popup selamat datang memakai gambar /ui/popups/popup_welcome.png (240x188 px seni, dari memori_pack_v2).
+ * Judul "CARD RPG", tombol "Mulai Petualangan" dan "Cara Bermain" sudah ter-bake di gambar, jadi cukup diberi
+ * area klik transparan tepat di atas masing-masing tombol. Jika gambar lama (162 px, tanpa tombol Cara Bermain)
+ * masih terpasang, tombol Cara Bermain ditampilkan sebagai tombol DOM di bawah popup. Bila gambar gagal dimuat, tampil panel CSS cadangan seperti versi sebelumnya.
  */
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SunnyLandBackground from '@/components/SunnyLandBackground';
+import PixelButton from '@/components/PixelButton';
 import { GameProvider } from '@/contexts/GameContext';
+import HowToPlay from './HowToPlay';
 
 // ── UKURAN & HOTSPOT POPUP (satuan px seni pada popup_welcome.png) ──
 const POPUP_SRC = '/ui/popups/popup_welcome.png';
 const POPUP_W = 240;
-const POPUP_H = 162;
+const POPUP_H = 188;
 const START_BTN = { x: 54, y: 118, w: 128, h: 24 }; // posisi tombol "MULAI PETUALANGAN" di dalam gambar
+const HOWTO_BTN = { x: 54, y: 148, w: 128, h: 24 }; // posisi tombol "CARA BERMAIN" di dalam gambar
 
 /** Skala bilangan bulat agar pixel tetap tajam; mengikuti lebar & tinggi layar. */
 function usePopupScale(maxScale = 4) {
@@ -35,57 +39,74 @@ function usePopupScale(maxScale = 4) {
 }
 
 // ── POPUP SELAMAT DATANG (gambar + area klik) ─────────────────
-function WelcomePopup({ onStart, fallback }: { onStart: () => void; fallback: React.ReactNode }) {
-  const [failed, setFailed] = useState(false);
+function HotspotButton({ rect, label, onClick, scale }: { rect: { x: number; y: number; w: number; h: number }; label: string; onClick: () => void; scale: number }) {
   const [hover, setHover] = useState(false);
   const [pressed, setPressed] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => {
+        setHover(false);
+        setPressed(false);
+      }}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
+      onTouchStart={() => setPressed(true)}
+      onTouchEnd={() => setPressed(false)}
+      className="absolute cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300"
+      style={{
+        left: rect.x * scale,
+        top: rect.y * scale,
+        width: rect.w * scale,
+        height: rect.h * scale,
+        border: 0,
+        padding: 0,
+        background: pressed ? 'rgba(0,0,0,0.22)' : hover ? 'rgba(255,255,255,0.16)' : 'transparent',
+        transition: 'background 80ms',
+      }}
+    />
+  );
+}
+
+function WelcomePopup({ onStart, onHowTo, fallback }: { onStart: () => void; onHowTo: () => void; fallback: React.ReactNode }) {
+  const [failed, setFailed] = useState(false);
+  const [bakedHowTo, setBakedHowTo] = useState(true); // false bila gambar lama (tanpa tombol Cara Bermain)
   const scale = usePopupScale();
 
   if (failed) return <>{fallback}</>;
 
   return (
-    <div className="relative mx-auto select-none" style={{ width: POPUP_W * scale, height: POPUP_H * scale }}>
-      <img
-        src={POPUP_SRC}
-        alt="Selamat datang di Memori & Ingatan"
-        width={POPUP_W * scale}
-        height={POPUP_H * scale}
-        draggable={false}
-        onError={() => setFailed(true)}
-        style={{ display: 'block', imageRendering: 'pixelated' }}
-      />
-      {/* area klik tepat di atas tombol yang sudah ter-bake pada gambar */}
-      <button
-        type="button"
-        aria-label="Mulai Petualangan"
-        onClick={onStart}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => {
-          setHover(false);
-          setPressed(false);
-        }}
-        onMouseDown={() => setPressed(true)}
-        onMouseUp={() => setPressed(false)}
-        onTouchStart={() => setPressed(true)}
-        onTouchEnd={() => setPressed(false)}
-        className="absolute cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300"
-        style={{
-          left: START_BTN.x * scale,
-          top: START_BTN.y * scale,
-          width: START_BTN.w * scale,
-          height: START_BTN.h * scale,
-          border: 0,
-          padding: 0,
-          background: pressed ? 'rgba(0,0,0,0.22)' : hover ? 'rgba(255,255,255,0.16)' : 'transparent',
-          transition: 'background 80ms',
-        }}
-      />
+    <div className="mx-auto select-none" style={{ width: POPUP_W * scale }}>
+      <div className="relative" style={{ width: POPUP_W * scale, height: bakedHowTo ? POPUP_H * scale : undefined }}>
+        <img
+          src={POPUP_SRC}
+          alt="Selamat datang di CARD RPG"
+          width={POPUP_W * scale}
+          draggable={false}
+          onLoad={(e) => setBakedHowTo(e.currentTarget.naturalHeight >= POPUP_H)}
+          onError={() => setFailed(true)}
+          style={{ display: 'block', imageRendering: 'pixelated', width: POPUP_W * scale, height: 'auto' }}
+        />
+        {/* area klik tepat di atas tombol yang sudah ter-bake pada gambar */}
+        <HotspotButton rect={START_BTN} label="Mulai Petualangan" onClick={onStart} scale={scale} />
+        {bakedHowTo && <HotspotButton rect={HOWTO_BTN} label="Cara Bermain" onClick={onHowTo} scale={scale} />}
+      </div>
+
+      {/* cadangan: gambar lama tanpa tombol Cara Bermain */}
+      {!bakedHowTo && (
+        <div className="flex justify-center" style={{ marginTop: 12 }}>
+          <PixelButton label="CARA BERMAIN" color="blue" scale={2} onClick={onHowTo} />
+        </div>
+      )}
     </div>
   );
 }
 
 // ── PANEL CSS CADANGAN (dipakai bila popup_welcome.png tidak ditemukan) ──
-function WelcomeFallbackPanel({ onStart, showPress }: { onStart: () => void; showPress: boolean }) {
+function WelcomeFallbackPanel({ onStart, onHowTo, showPress }: { onStart: () => void; onHowTo: () => void; showPress: boolean }) {
   return (
     <div
       className="pixel-panel mx-auto w-full max-w-2xl rounded-none p-6 text-center md:p-10"
@@ -98,13 +119,13 @@ function WelcomeFallbackPanel({ onStart, showPress }: { onStart: () => void; sho
         className="font-pixel mb-2 leading-relaxed"
         style={{ fontSize: 'clamp(18px, 4vw, 36px)', color: '#FFD700', textShadow: '4px 4px 0 #8B6355, 2px 2px 0 #000', lineHeight: 1.5 }}
       >
-        MEMORI
+        CARD
       </h1>
       <div
         className="font-pixel mb-6"
         style={{ fontSize: 'clamp(10px, 2.5vw, 20px)', color: '#98FB98', letterSpacing: 3, textShadow: '2px 2px 0 #2d6a27' }}
       >
-        &amp; INGATAN
+        RPG
       </div>
       <div style={{ height: 3, background: 'linear-gradient(90deg, transparent, #FFD700, transparent)', marginBottom: 20 }} />
       <p className="font-pixel mb-8" style={{ fontSize: 'clamp(7px, 1.5vw, 10px)', color: '#DDA0DD', lineHeight: 2.2 }}>
@@ -115,6 +136,11 @@ function WelcomeFallbackPanel({ onStart, showPress }: { onStart: () => void; sho
       <button type="button" onClick={onStart} className="btn-pixel mx-auto" style={{ fontSize: 'clamp(8px, 2vw, 12px)' }}>
         ▶ MULAI PETUALANGAN
       </button>
+      <div style={{ marginTop: 12 }}>
+        <button type="button" onClick={onHowTo} className="btn-pixel mx-auto" style={{ fontSize: 'clamp(8px, 2vw, 12px)' }}>
+          CARA BERMAIN
+        </button>
+      </div>
       <p className="font-pixel mt-6" style={{ fontSize: 8, color: '#87CEEB', opacity: showPress ? 1 : 0, transition: 'opacity 0.1s' }}>
         Tekan ENTER atau SPACE untuk mulai
       </p>
@@ -186,6 +212,7 @@ function LandingContent() {
   }, []);
 
   const start = () => router.push('/menu');
+  const howTo = () => router.push('/how-to-play');
 
   // pintasan keyboard
   useEffect(() => {
@@ -193,6 +220,8 @@ function LandingContent() {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         router.push('/menu');
+      } else if (e.key === 'h' || e.key === 'H') {
+        router.push('/how-to-play');
       }
     };
     window.addEventListener('keydown', onKey);
@@ -228,7 +257,7 @@ function LandingContent() {
 
       {/* ── KONTEN UTAMA ── */}
       <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center px-4 pt-6">
-        <WelcomePopup onStart={start} fallback={<WelcomeFallbackPanel onStart={start} showPress={showPress} />} />
+        <WelcomePopup onStart={start} onHowTo={howTo} fallback={<WelcomeFallbackPanel onStart={start} onHowTo={howTo} showPress={showPress} />} />
 
         {/* petunjuk berkedip (popup gambar tidak memuat teks ini) */}
         <p
@@ -241,7 +270,7 @@ function LandingContent() {
             transition: 'opacity 0.1s',
           }}
         >
-          Tekan ENTER atau SPACE untuk mulai
+          Tekan ENTER atau SPACE untuk mulai · H untuk cara bermain
         </p>
 
         {/* ── SERPIHAN MEMORI ── */}

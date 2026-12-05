@@ -976,6 +976,10 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .sm\:grid-cols-\[1fr_auto\] {
+      grid-template-columns: 1fr auto;
+    }
+
     .sm\:flex-row {
       flex-direction: row;
     }
